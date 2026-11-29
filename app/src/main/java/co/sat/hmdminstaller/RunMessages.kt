@@ -45,6 +45,25 @@ object RunMessages {
     private fun checklist(vararg items: String): String =
         "Periksa:\n" + items.joinToString("\n") { "• $it" }
 
+    /** Judul popup bila isian IP / port (dan kode pairing) tidak sesuai standar (Pair dan Connect). */
+    const val INVALID_ADDRESS_TITLE = "Format Tidak Valid"
+
+    /** Saran untuk isian yang salah. Satu sumber untuk baris ✗ di log dan popup; [pair] = kode pairing ikut diisi. */
+    fun invalidInputAdvice(pair: Boolean): String =
+        "Isi ulang ${if (pair) "IP, port, dan kode pairing" else "IP dan port"} sesuai yang tampil di HP target, lalu coba lagi"
+
+    /** Standar isian; ditampilkan sebagai daftar "Periksa" di popup format tidak valid. */
+    private fun inputStandard(pair: Boolean): String = checklist(
+        "IP: empat angka 0-255 dipisah titik, contoh 192.168.1.20",
+        "Port: angka 1-65535, contoh 37215",
+        *(if (pair) arrayOf("Kode pairing: 6 digit angka, contoh 123456") else arrayOf<String>())
+    )
+
+    /** Isi popup format tidak valid: butir "Penyebab" per isian yang salah, saran, lalu standar formatnya. */
+    fun invalidInput(problems: List<String>, pair: Boolean): String =
+        "Penyebab:\n" + problems.joinToString("\n") { "• $it" } +
+            "\n\nLangkah berikutnya: ${invalidInputAdvice(pair)}.\n\n${inputStandard(pair)}\n\n${AdbMessages.SEE_LOG}"
+
     /** Daftar "Periksa" untuk Pair dengan QR; satu teks dipakai popup waktu habis dan popup proses gagal. */
     val QR_PAIR_CHECKLIST = checklist(
         "Layar \"Pair device with QR code\" di HP target masih terbuka dan kamera diarahkan ke QR",

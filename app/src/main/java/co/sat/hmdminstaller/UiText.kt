@@ -71,6 +71,45 @@ internal fun splitAdvice(s: String): Pair<String, String?> {
 /** Buang spasi dan tanda kutip dari isian IP / port. */
 internal fun clean(s: String) = s.trim().replace("\"", "").replace(" ", "")
 
+/** Standar IP: IPv4, empat angka 0-255 dipisah titik, tanpa nol di depan (mis. 192.168.1.20). */
+private val ipv4Re = Regex("^(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(\\.(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)){3}$")
+private val portRe = Regex("^[1-9]\\d{0,4}$")
+
+internal fun isValidIpv4(s: String) = ipv4Re.matches(s)
+
+/** Standar port: angka saja, 1-65535, tanpa nol di depan. */
+internal fun isValidPort(s: String) = portRe.matches(s) && s.toInt() <= 65535
+
+/**
+ * Bagian isian IP / port yang tidak sesuai standar ([isValidIpv4], [isValidPort]). Kolom kosong dilewati (urusan
+ * pesan "Isi ... terlebih dahulu"); kosong = semua yang terisi sesuai. Pemisahan "ip:port" yang ditempel di kolom IP
+ * sama dengan [addr].
+ */
+internal fun addressProblems(ipText: String, portText: String): List<String> {
+    var ip = clean(ipText)
+    var port = clean(portText)
+    val i = ip.lastIndexOf(':')
+    if (i > 0 && port.isEmpty()) {
+        port = ip.substring(i + 1)
+        ip = ip.substring(0, i)
+    }
+    val out = mutableListOf<String>()
+    if (ip.isNotEmpty() && !isValidIpv4(ip)) out += "IP \"${Fmt.clip(ip, 30)}\" tidak valid"
+    if (port.isNotEmpty() && !isValidPort(port)) out += "Port \"${Fmt.clip(port, 30)}\" tidak valid"
+    return out
+}
+
+private val pairCodeRe = Regex("^\\d{6}$")
+
+/**
+ * Standar kode pairing: tepat 6 digit angka (spasi diabaikan). Null bila sesuai atau kolom kosong; teksnya tidak
+ * memuat isi kode, karena kode itu rahasia dan di log pun disamarkan.
+ */
+internal fun pairCodeProblem(codeText: String): String? {
+    val code = clean(codeText)
+    return if (code.isNotEmpty() && !pairCodeRe.matches(code)) "Kode pairing tidak valid" else null
+}
+
 /** Gabung IP + port jadi "ip:port"; toleran bila user menempel "ip:port" di kolom IP. */
 internal fun addr(ipText: String, portText: String): String {
     var ip = clean(ipText)

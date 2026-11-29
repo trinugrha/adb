@@ -137,7 +137,8 @@ internal fun MainActivity.setupConnectionButtons() {
     val btnPair = button(R.id.btnPair)
     val btnConnect = button(R.id.btnConnect)
     btnPair.setOnClickListener {
-        if (isLinked()) return@setOnClickListener
+        if (isLinked() || busy) return@setOnClickListener
+        if (rejectInvalidInput(RunTitle.PAIR, edtPairIp.text.toString(), edtPairPort.text.toString(), edtPairCode.text.toString())) return@setOnClickListener
         val addr = addr(edtPairIp.text.toString(), edtPairPort.text.toString())
         val code = clean(edtPairCode.text.toString())
         run(RunTitle.PAIR) { doPair(addr, code) }
@@ -150,7 +151,8 @@ internal fun MainActivity.setupConnectionButtons() {
         showQrPairing()
     }
     btnConnect.setOnClickListener {
-        if (isLinked()) return@setOnClickListener
+        if (isLinked() || busy) return@setOnClickListener
+        if (rejectInvalidInput(RunTitle.CONNECT, edtConnIp.text.toString(), edtConnPort.text.toString())) return@setOnClickListener
         val addr = addr(edtConnIp.text.toString(), edtConnPort.text.toString())
         run(RunTitle.CONNECT) { doConnect(addr) }
     }
@@ -161,6 +163,24 @@ internal fun MainActivity.setupConnectionButtons() {
     button(R.id.btnDisconnect).setOnClickListener {
         run(RunTitle.DISCONNECT) { doDisconnect() }
     }
+}
+
+/**
+ * Periksa isian [title] (Pair atau Connect) terhadap standar: IP dan port, plus kode pairing bila [codeText] diberikan
+ * (Pair). Bila ada yang salah: catat di log, tampilkan popup "Format Tidak Valid", dan kembalikan true supaya
+ * prosesnya tidak dimulai. Kolom kosong tidak dihitung salah; itu tetap ditangani pesan "Isi ... terlebih dahulu"
+ * di proses.
+ */
+internal fun MainActivity.rejectInvalidInput(title: String, ipText: String, portText: String, codeText: String? = null): Boolean {
+    val problems = addressProblems(ipText, portText) + listOfNotNull(codeText?.let { pairCodeProblem(it) })
+    if (problems.isEmpty()) return false
+    val pair = codeText != null
+    val t0 = System.currentTimeMillis()
+    logHead(title, t0)
+    log(LogLevel.ERR, "$title gagal: ${problems.joinToString(", ")}. ${RunMessages.invalidInputAdvice(pair)}")
+    logEnd(title, false, t0)
+    showConnProblem(RunMessages.INVALID_ADDRESS_TITLE, RunMessages.invalidInput(problems, pair))
+    return true
 }
 
 /** Tombol "Done" di keyboard pada [field] menutup keyboard lalu menekan [target]. */
