@@ -50,7 +50,7 @@ internal fun MainActivity.onApksPicked(uris: List<Uri>?) {
                     log(LogLevel.ERR, "Salin APK gagal: $failed dari ${todo.size} file tidak berhasil disalin. Pilih ulang file yang gagal")
                 }
                 busy = false
-                setBusy(false, if (items.isEmpty()) "Belum ada APK" else "${items.size} APK siap dipasang")
+                setBusy(false, if (items.isEmpty()) "Belum ada file APK yang dipilih" else "${items.size} APK siap dipasang")
                 refreshApkList()
             }
         }

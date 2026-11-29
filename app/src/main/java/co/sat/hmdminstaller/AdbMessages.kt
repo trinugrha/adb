@@ -126,6 +126,9 @@ object AdbMessages {
     /** Cara menyambung ke HP target. Satu sumber untuk log, popup, dan teks status header. */
     const val HOW_TO_CONNECT = "\"Pair\" lalu \"Connect\" (lewat Wi-Fi), atau \"Pilih Perangkat\" di tab \"USB\" (lewat kabel)"
 
+    /** Versi ringkas [HOW_TO_CONNECT] untuk teks status di header (teksnya berjalan, jadi dibuat pendek). */
+    const val HOW_TO_CONNECT_SHORT = "\"Pair\" lalu \"Connect\", atau \"Pilih Perangkat\" di tab \"USB\""
+
     /** Langkah setelah berhasil terhubung (Pair dengan QR, Connect, Connect USB). Satu sumber untuk popup; bentuknya sama dengan [NEXT_AFTER_PAIR]. */
     const val NEXT_AFTER_CONNECT = "pilih file APK lalu ketuk \"Pasang Aplikasi\", atau ketuk \"Aktifkan MDM Mode\""
 

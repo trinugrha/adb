@@ -253,7 +253,7 @@ internal fun MainActivity.setupActionButtons() {
     button(R.id.btnOwner).setOnClickListener {
         showConfirm(
             "Aktifkan MDM Mode?",
-            "HMDM akan dijadikan pengelola penuh (MDM Mode) di HP target.\n\n${RunMessages.OWNER_WARNING}",
+            "HMDM akan dijadikan pengelola utama HP target (MDM Mode).\n\n${RunMessages.OWNER_WARNING}",
             "Aktifkan"
         ) {
             runSkippingInfo(RunTitle.SET_OWNER) { doSetOwner() }
@@ -273,7 +273,7 @@ internal fun MainActivity.setupActionButtons() {
         showConfirm(
             "Uninstall Aplikasi Kaspersky?",
             "Aplikasi Kaspersky akan di-uninstall dari HP target.\n\n" +
-                "Perhatian: pastikan Langkah 2 (mematikan Aplikasi Admin Kaspersky) sudah dilakukan. Kalau belum, HP target akan menolak uninstall.",
+                "Perhatian: sebelum uninstall, matikan dulu Aplikasi Admin Kaspersky di pengaturan HP target (Langkah 2). Kalau belum dimatikan, HP target akan menolak uninstall.",
             "Uninstall"
         ) {
             runSkippingInfo(RunTitle.UNINSTALL_KASPERSKY) { adb.uninstallKaspersky() }
@@ -287,7 +287,7 @@ internal fun MainActivity.setupActionButtons() {
         val list = apks.toList()
         showConfirm(
             "Pasang Aplikasi + Aktifkan MDM Mode?",
-            "APK yang dipilih akan dipasang, lalu HMDM dijadikan MDM Mode di HP target.\n\n${RunMessages.OWNER_WARNING}",
+            "APK yang dipilih akan dipasang dulu, lalu HMDM dijadikan pengelola utama HP target (MDM Mode).\n\n${RunMessages.OWNER_WARNING}",
             "Lanjutkan"
         ) {
             runSkippingInfo(RunTitle.INSTALL_AND_OWNER) {

@@ -31,8 +31,8 @@ object RunMessages {
      * "Pasang Aplikasi + Aktifkan MDM Mode", supaya kalimatnya tidak berbeda.
      */
     const val OWNER_WARNING =
-        "Perhatian: setelah MDM Mode aktif, satu-satunya cara mematikannya adalah mereset HP target ke pengaturan pabrik " +
-            "(semua data di HP target akan hilang). " +
+        "Perhatian: MDM Mode tidak bisa dimatikan lewat aplikasi ini. " +
+            "Satu-satunya cara adalah mereset HP target ke pengaturan pabrik, dan semua data di dalamnya akan hilang. " +
             "Sebelum lanjut, hapus dulu semua akun (Google dan lainnya) dari HP target."
 
     /**

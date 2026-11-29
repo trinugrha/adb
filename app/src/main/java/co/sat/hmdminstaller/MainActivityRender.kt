@@ -30,11 +30,11 @@ internal fun MainActivity.refreshHeader() {
             statusDot.backgroundTintList = ColorStateList.valueOf(colorOf(R.color.status_ok))
         }
         lost != null -> {
-            setStatusText("Terputus · $lost, sambungkan ulang")
+            setStatusText("Terputus dari $lost · sambungkan lagi")
             statusDot.backgroundTintList = ColorStateList.valueOf(colorOf(R.color.status_bad))
         }
         else -> {
-            setStatusText("Belum terhubung, ${AdbMessages.HOW_TO_CONNECT}")
+            setStatusText("Belum terhubung, ${AdbMessages.HOW_TO_CONNECT_SHORT}")
             statusDot.backgroundTintList = ColorStateList.valueOf(colorOf(R.color.status_idle))
         }
     }

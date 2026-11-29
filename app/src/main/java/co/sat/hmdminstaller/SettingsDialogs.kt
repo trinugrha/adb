@@ -126,7 +126,7 @@ private class ModelSettingsDialog {
             buildList()
 
             showPopup(
-                "Pengaturan Model Perangkat", "Model yang terdaftar di sini dikenali otomatis sebagai POS, PDA, atau TABLET.",
+                "Pengaturan Model Perangkat", "Daftarkan model HP target di sini. Model yang terdaftar akan dikenali otomatis sebagai POS, PDA, atau TABLET.",
                 icon = R.drawable.ic_settings, content = scroll, ownScroll = true, hasInput = true,
                 positive = "Simpan", negative = getString(R.string.action_cancel)
             ) { save() }
@@ -272,7 +272,7 @@ private class VersionSettingsDialog {
             buildFields()
 
             showPopup(
-                "Pengaturan Aplikasi dan Versi", "Aplikasi dan versi yang diperiksa untuk tiap jenis perangkat saat \"Cek Status\".",
+                "Pengaturan Aplikasi dan Versi", "Daftar aplikasi dan versi yang harus terpasang di tiap jenis HP target. Daftar ini dicek saat \"Cek Status\".",
                 icon = R.drawable.ic_settings, content = scroll, ownScroll = true, hasInput = true,
                 positive = "Simpan", negative = getString(R.string.action_cancel)
             ) { save() }
@@ -320,7 +320,7 @@ private class VersionSettingsDialog {
         val form = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(ui.label(pkg, bold = true, size = R.dimen.text_body, color = ui.cText))
-            addView(ui.label("Versi aplikasi", bold = true, color = ui.cText), ui.lpTop(R.dimen.space_lg))
+            addView(ui.label("Versi yang seharusnya terpasang", bold = true, color = ui.cText), ui.lpTop(R.dimen.space_lg))
             addView(inVer, ui.lpField())
         }
         showPopup(
@@ -341,7 +341,7 @@ private class VersionSettingsDialog {
             orientation = LinearLayout.VERTICAL
             addView(ui.label("Nama paket aplikasi", bold = true, color = ui.cText))
             addView(inPkg, ui.lpField())
-            addView(ui.label("Versi (wajib diisi)", bold = true, color = ui.cText), ui.lpTop(R.dimen.space_lg))
+            addView(ui.label("Versi yang seharusnya terpasang (wajib diisi)", bold = true, color = ui.cText), ui.lpTop(R.dimen.space_lg))
             addView(inVer, ui.lpField())
         }
         showPopup(

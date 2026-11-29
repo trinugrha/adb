@@ -13,10 +13,10 @@ import java.util.concurrent.atomic.AtomicBoolean
 /** Minta konfirmasi sebelum keluar; peringatkan bila masih ada proses berjalan. */
 internal fun MainActivity.confirmExit() {
     if (isFinishing) return
-    val warn = if (busy) "\n\nPerhatian: proses yang sedang berjalan akan ikut berhenti." else ""
+    val warn = if (busy) "\n\nPerhatian: ada proses yang masih berjalan. Kalau keluar sekarang, proses itu berhenti di tengah jalan dan bisa jadi belum selesai di HP target." else ""
     showConfirm(
         "Keluar dari Aplikasi?",
-        "Koneksi ke HP target akan diputus dan daftar APK yang sudah dipilih akan dikosongkan.$warn",
+        "Kalau keluar, koneksi ke HP target akan diputus dan daftar APK yang sudah dipilih akan dikosongkan.$warn",
         "Keluar", icon = R.drawable.ic_logout, tone = PopupTone.NAVY
     ) { exitApp() }
 }

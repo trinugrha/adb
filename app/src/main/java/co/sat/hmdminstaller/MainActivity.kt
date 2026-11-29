@@ -305,7 +305,7 @@ class MainActivity : AppCompatActivity() {
             runOnUiThread {
                 logEnd(title, ok, startedAt)
                 busy = false
-                setBusy(false, if (ok) "Selesai: $title" else "Gagal: $title, lihat log")
+                setBusy(false, if (ok) "Selesai: $title" else "Gagal: $title. Lihat penyebabnya di panel Log")
                 refreshHeader()
                 showRunResult(title, ok)
             }

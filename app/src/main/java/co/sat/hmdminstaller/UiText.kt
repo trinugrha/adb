@@ -1,46 +1,81 @@
 package co.sat.hmdminstaller
 
 import android.content.Context
+import android.graphics.Paint
 import android.graphics.Typeface
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.text.style.LeadingMarginSpan
+import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
 
 /* Pemformat teks murni untuk popup, alasan gagal, dan isian alamat; dipisah dari MainActivity. */
 
 /**
- * Merapikan teks isi popup: label ("Penyebab:", "Periksa:", "Langkah berikutnya:", "Catatan:", "Perhatian:",
- * "Perintah:") ditebalkan, perintah adb memakai huruf monospace, dan baris "• " diberi indent gantung supaya baris
- * lanjutan sejajar dengan isi.
+ * Merapikan teks isi popup supaya mudah dipindai:
+ * - label ("Penyebab:", "Periksa:", "Langkah berikutnya:", "Catatan:", "Perhatian:") ditebalkan, diberi warna sendiri,
+ *   dan ditaruh di barisnya sendiri; isinya turun ke baris di bawahnya ("Perintah:" tetap satu baris, monospace);
+ * - baris "• " diberi indent gantung selebar tanda "• ", jadi baris lanjutan sejajar tepat dengan isi;
+ * - baris kosong pemisah antarbagian dibuat setengah tinggi supaya bagian terpisah jelas tanpa terlalu renggang.
  */
 internal fun Context.formatPopupMessage(text: String): CharSequence {
-    val labelRe = Regex("^(Penyebab|Periksa|Langkah berikutnya|Catatan|Perhatian|Perintah):")
+    val labelRe = Regex("^(Penyebab|Periksa|Langkah berikutnya|Catatan|Perhatian|Perintah):[ \\t]*")
     val strong = colorOf(R.color.text)
+    val danger = colorOf(R.color.danger)
+    val amber = colorOf(R.color.amber_text)
+    // Lebar "• " pada ukuran teks isi popup, supaya indent gantung pas.
+    val bulletWidth = Paint().apply { textSize = resources.getDimension(R.dimen.text_body) }
+        .measureText("• ").toInt()
     val sb = SpannableStringBuilder()
     val lines = text.split("\n")
     for ((i, line) in lines.withIndex()) {
+        val last = i == lines.lastIndex
         val start = sb.length
-        sb.append(line)
-        if (i < lines.lastIndex) sb.append('\n')
+        if (line.isBlank()) {
+            // Baris kosong = jeda antarbagian; setengah tinggi saja.
+            if (!last) {
+                sb.append('\n')
+                sb.setSpan(RelativeSizeSpan(0.5f), start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+            continue
+        }
         val m = labelRe.find(line)
         if (m != null) {
-            val labelEnd = start + m.value.length
-            sb.setSpan(StyleSpan(Typeface.BOLD), start, labelEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            sb.setSpan(ForegroundColorSpan(strong), start, labelEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            if (m.groupValues[1] == "Perintah") {
-                sb.setSpan(
-                    android.text.style.TypefaceSpan("monospace"),
-                    labelEnd, start + line.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-                )
+            val label = m.value.trim()
+            val rest = line.substring(m.value.length)
+            val color = when (m.groupValues[1]) {
+                "Penyebab" -> danger
+                "Perhatian" -> amber
+                else -> strong
+            }
+            sb.append(label)
+            sb.setSpan(StyleSpan(Typeface.BOLD), start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            sb.setSpan(ForegroundColorSpan(color), start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            if (rest.isNotEmpty()) {
+                if (m.groupValues[1] == "Perintah") {
+                    sb.append(' ')
+                    val restStart = sb.length
+                    sb.append(rest)
+                    sb.setSpan(
+                        android.text.style.TypefaceSpan("monospace"),
+                        restStart, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                    )
+                } else {
+                    // Isi label turun ke baris sendiri, tepat di bawah labelnya.
+                    sb.append('\n').append(rest)
+                }
             }
         } else if (line.startsWith("• ")) {
+            sb.append(line)
             sb.setSpan(
-                LeadingMarginSpan.Standard(0, px(R.dimen.space_md)),
+                LeadingMarginSpan.Standard(0, bulletWidth),
                 start, sb.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
             )
+        } else {
+            sb.append(line)
         }
+        if (!last) sb.append('\n')
     }
     return sb
 }
