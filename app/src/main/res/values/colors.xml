@@ -19,6 +19,8 @@
     <!-- Teks -->
     <color name="text">#0F172A</color>
     <color name="muted">#64748B</color>
+    <!-- Isi popup: sedikit lebih gelap dari muted supaya paragraf panjang nyaman dibaca -->
+    <color name="popup_body">#475569</color>
 
     <!-- Header -->
     <color name="header_bg">#0A1A2F</color>

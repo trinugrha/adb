@@ -269,7 +269,7 @@
     </style>
 
     <style name="Hmdm.PopupMessage" parent="">
-        <item name="android:textColor">@color/muted</item>
+        <item name="android:textColor">@color/popup_body</item>
         <item name="android:textSize">@dimen/text_body</item>
         <item name="android:lineSpacingExtra">@dimen/line_spacing_md</item>
     </style>
