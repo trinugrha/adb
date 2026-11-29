@@ -26,7 +26,7 @@ private fun MainActivity.pickExport(what: String, fileName: String, buildJson: (
     onExportPicked = { uri ->
         try {
             writeText(uri, buildJson())
-            toastLong("Export $what berhasil")
+            toastLong("Export $what selesai")
         } catch (e: Exception) {
             val msg = "Export $what gagal: file tidak bisa ditulis. Pilih lokasi lain, lalu coba lagi"
             toastLong(msg)
@@ -48,7 +48,7 @@ private fun MainActivity.pickImport(what: String, onParsed: (String) -> Set<Stri
                 ?: throw IOException("tidak bisa membaca file")
             if (bytes.size > MAX_IMPORT_BYTES) throw IllegalArgumentException("file terlalu besar")
             val imported = onParsed(String(bytes, Charsets.UTF_8))
-            toastLong("Import $what berhasil (${imported.joinToString()}). Ketuk \"Simpan\" untuk menerapkan")
+            toastLong("Import $what selesai (${imported.joinToString()}). Ketuk \"Simpan\" agar perubahan berlaku")
         } catch (e: Exception) {
             // Pesan dari kode ini sendiri (IllegalArgumentException / "tidak bisa ...") sudah berbahasa Indonesia
             // dan dipakai sebagai alasan; exception sistem diganti alasan umum.
@@ -126,7 +126,7 @@ private class ModelSettingsDialog {
             buildList()
 
             showPopup(
-                "Pengaturan Model Perangkat", "Daftar model HP yang dikenali, supaya jenis POS / PDA / TABLET dipilih otomatis.",
+                "Pengaturan Model Perangkat", "Model yang terdaftar di sini dikenali otomatis sebagai POS, PDA, atau TABLET.",
                 icon = R.drawable.ic_settings, content = scroll, ownScroll = true, hasInput = true,
                 positive = "Simpan", negative = getString(R.string.action_cancel)
             ) { save() }
@@ -168,11 +168,11 @@ private class ModelSettingsDialog {
             val d = dupType(m)
             when {
                 norm(m).isEmpty() -> {
-                    toastLong("Tambah model gagal: nama model belum diisi. Contoh: SM-T225")
+                    toastLong("Nama model belum diisi. Contoh: SM-T225")
                     false
                 }
                 d != null -> {
-                    toastLong("Tambah model gagal: $m sudah ada di daftar $d. Hapus dulu dari daftar $d bila ingin memindahkannya")
+                    toastLong("$m sudah ada di daftar $d. Hapus dulu dari daftar $d jika ingin memindahkannya")
                     false
                 }
                 else -> {
@@ -195,7 +195,7 @@ private class ModelSettingsDialog {
         refreshApps()
         refreshPerms()
         applyButtonState(busy)
-        toastLong("Pengaturan model perangkat disimpan. Ketuk \"Cek Status\" untuk mengecek ulang")
+        toastLong("Pengaturan model perangkat tersimpan. Ketuk \"Cek Status\" untuk memeriksa ulang")
         return true
     }
 }
@@ -272,7 +272,7 @@ private class VersionSettingsDialog {
             buildFields()
 
             showPopup(
-                "Pengaturan Aplikasi dan Versi", "Daftar aplikasi beserta versinya yang diperiksa untuk tiap jenis perangkat.",
+                "Pengaturan Aplikasi dan Versi", "Aplikasi dan versi yang diperiksa untuk tiap jenis perangkat saat \"Cek Status\".",
                 icon = R.drawable.ic_settings, content = scroll, ownScroll = true, hasInput = true,
                 positive = "Simpan", negative = getString(R.string.action_cancel)
             ) { save() }
@@ -353,15 +353,15 @@ private class VersionSettingsDialog {
             val ver = inVer.text?.toString()?.trim().orEmpty()
             when {
                 !isValidPackageName(pkg) -> {
-                    toastLong("Tambah aplikasi gagal: nama paket tidak valid. Contoh: com.contoh.app")
+                    toastLong("Nama paket tidak valid. Contoh: com.contoh.app")
                     false
                 }
                 ver.isEmpty() -> {
-                    toastLong("Tambah aplikasi gagal: versi tidak boleh kosong. Isi versi aplikasi yang diharapkan")
+                    toastLong("Versi wajib diisi. Masukkan versi aplikasi yang diharapkan")
                     false
                 }
                 pkg in draftPkgs.getValue(current) -> {
-                    toastLong("Tambah aplikasi gagal: aplikasi sudah ada di daftar $current. Ubah versinya lewat daftar yang ada")
+                    toastLong("Aplikasi ini sudah ada di daftar $current. Untuk mengubah versinya, edit dari daftar")
                     false
                 }
                 else -> {
@@ -387,7 +387,7 @@ private class VersionSettingsDialog {
         refreshApps()
         refreshPerms()
         applyButtonState(busy)
-        toastLong("Pengaturan aplikasi dan versi disimpan. Ketuk \"Cek Status\" untuk mengecek ulang")
+        toastLong("Pengaturan aplikasi dan versi tersimpan. Ketuk \"Cek Status\" untuk memeriksa ulang")
         return true
     }
 }

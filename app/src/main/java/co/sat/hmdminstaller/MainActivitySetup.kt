@@ -253,7 +253,7 @@ internal fun MainActivity.setupActionButtons() {
     button(R.id.btnOwner).setOnClickListener {
         showConfirm(
             "Aktifkan MDM Mode?",
-            "Aplikasi HMDM akan dijadikan pengelola penuh (MDM Mode) di HP target.\n\n${RunMessages.OWNER_WARNING}",
+            "HMDM akan dijadikan pengelola penuh (MDM Mode) di HP target.\n\n${RunMessages.OWNER_WARNING}",
             "Aktifkan"
         ) {
             runSkippingInfo(RunTitle.SET_OWNER) { doSetOwner() }
@@ -273,7 +273,7 @@ internal fun MainActivity.setupActionButtons() {
         showConfirm(
             "Uninstall Aplikasi Kaspersky?",
             "Aplikasi Kaspersky akan di-uninstall dari HP target.\n\n" +
-                "Perhatian: pastikan Langkah 2 (mematikan Aplikasi Admin Kaspersky) sudah dilakukan. Kalau belum, HP target akan menolak uninstall.",
+                "Perhatian: pastikan Langkah 2 (mematikan Aplikasi Admin Kaspersky) sudah dilakukan. Jika belum, HP target akan menolak uninstall.",
             "Uninstall"
         ) {
             runSkippingInfo(RunTitle.UNINSTALL_KASPERSKY) { adb.uninstallKaspersky() }
@@ -302,9 +302,9 @@ internal fun MainActivity.setupLogButtons() {
         if (txtLog.length() > 0) {
             val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             cm.setPrimaryClip(ClipData.newPlainText("log", txtLog.text))
-            Toast.makeText(this, "Log disalin", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Log sudah disalin", Toast.LENGTH_SHORT).show()
         } else {
-            Toast.makeText(this, "Log masih kosong", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Belum ada isi log untuk disalin", Toast.LENGTH_SHORT).show()
         }
     }
     button(R.id.btnClearLog).setOnClickListener {

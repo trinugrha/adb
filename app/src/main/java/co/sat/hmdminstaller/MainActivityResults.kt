@@ -13,10 +13,10 @@ import java.util.concurrent.atomic.AtomicBoolean
 /** Minta konfirmasi sebelum keluar; peringatkan bila masih ada proses berjalan. */
 internal fun MainActivity.confirmExit() {
     if (isFinishing) return
-    val warn = if (busy) "\n\nPerhatian: masih ada proses yang berjalan dan akan ikut terhenti." else ""
+    val warn = if (busy) "\n\nPerhatian: proses yang sedang berjalan akan ikut berhenti." else ""
     showConfirm(
         "Keluar dari Aplikasi?",
-        "Koneksi ke HP target akan diputus dan daftar APK yang dipilih dikosongkan.$warn",
+        "Koneksi ke HP target akan diputus dan daftar APK yang sudah dipilih akan dikosongkan.$warn",
         "Keluar", icon = R.drawable.ic_logout, tone = PopupTone.NAVY
     ) { exitApp() }
 }
@@ -60,8 +60,8 @@ internal fun MainActivity.refreshTargetState(skipInfo: Boolean) {
 
 /** Catatan nasib langkah "Aktifkan MDM Mode" di popup gagal "Pasang Aplikasi + Aktifkan MDM Mode". */
 private fun ownerNote(skipped: Boolean): String =
-    if (skipped) "Catatan: langkah \"Aktifkan MDM Mode\" tidak dijalankan karena APK HMDM gagal dipasang."
-    else "Catatan: langkah \"Aktifkan MDM Mode\" tetap dijalankan, hasilnya ada di log."
+    if (skipped) "Catatan: langkah \"Aktifkan MDM Mode\" dilewati karena APK HMDM gagal dipasang."
+    else "Catatan: langkah \"Aktifkan MDM Mode\" tetap dijalankan; hasilnya ada di log."
 
 /** Popup hasil proses [title] di UI thread: ringkasan APK gagal, daftar penyebab + saran, atau pesan berhasil. */
 internal fun MainActivity.showRunResult(title: String, ok: Boolean) {
@@ -69,13 +69,13 @@ internal fun MainActivity.showRunResult(title: String, ok: Boolean) {
     val isInstall = RunTitle.isInstall(title)
     if (!ok && isInstall && inst != null && inst.total > 1 && inst.failed.isNotEmpty()) {
         val shown = inst.failed.take(8).joinToString("\n") { (name, why) -> "• $name: ${plainReason(why)}" }
-        val more = if (inst.failed.size > 8) "\n• ${inst.failed.size - 8} APK lainnya" else ""
+        val more = if (inst.failed.size > 8) "\n• dan ${inst.failed.size - 8} APK lainnya" else ""
         showConnProblem(
             if (inst.ok == 0) "Semua APK Gagal Dipasang" else "${inst.failed.size} APK Gagal Dipasang",
             "${inst.ok} dari ${inst.total} APK berhasil dipasang, ${inst.failed.size} gagal.\n\n" +
                 "Penyebab:\n$shown$more\n\n" +
-                "Langkah berikutnya: perbaiki penyebabnya, lalu pasang ulang APK yang gagal." +
-                (if (inst.ok > 0) " APK yang berhasil tidak perlu dipasang ulang." else "") +
+                "Langkah berikutnya: atasi penyebabnya, lalu pasang ulang APK yang gagal." +
+                (if (inst.ok > 0) " APK yang sudah berhasil tidak perlu dipasang ulang." else "") +
                 (if (title == RunTitle.INSTALL_AND_OWNER) "\n\n" + ownerNote(adb.ownerSkipped) else "") +
                 "\n\n${AdbMessages.SEE_LOG}"
         )
@@ -93,7 +93,7 @@ internal fun MainActivity.showRunResult(title: String, ok: Boolean) {
         val advice = errs.lastOrNull { it.second != null }?.second
         val msg = buildString {
             if (reasons.isNotEmpty()) append("Penyebab:\n").append(reasons)
-            else append("Proses tidak berhasil, tetapi penyebabnya tidak tercatat.")
+            else append("Proses gagal, tetapi penyebabnya tidak tercatat.")
             if (advice != null) append("\n\nLangkah berikutnya: ").append(advice.trimEnd('.')).append('.')
             if (hint.isNotEmpty()) append("\n\n").append(hint)
             if (title == RunTitle.INSTALL_AND_OWNER && adb.ownerSkipped) append("\n\n").append(ownerNote(true))

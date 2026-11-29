@@ -150,7 +150,7 @@ object AdbMessages {
     const val NO_USB_TARGET = "tidak ada HP target di port USB"
 
     /** Penutup semua popup gagal. */
-    const val SEE_LOG = "Rincian lengkap ada di log."
+    const val SEE_LOG = "Detail lengkap bisa dilihat di panel Log."
 
     /** Peringatan model HP target belum ada di daftar; menunjuk letak ikon pengaturannya, sama seperti [emptyAppList]. */
     fun unknownModel(model: String): String =
