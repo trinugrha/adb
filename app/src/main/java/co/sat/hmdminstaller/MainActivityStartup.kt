@@ -60,7 +60,7 @@ internal fun MainActivity.showPreviousCrash() {
             f.delete()
             val trace = txt.lines().filter { it.isNotBlank() }.map { it.replace("\t", "  ") }
             runOnUiThread {
-                log(LogLevel.ERR, "Aplikasi berhenti tiba-tiba pada sesi sebelumnya, jejaknya ada di bawah")
+                log(LogLevel.ERR, "Aplikasi tertutup sendiri pada sesi sebelumnya. Rincian masalahnya ada di bawah")
                 trace.take(14).forEach { log(LogLevel.DETAIL, it) }
                 if (trace.size > 14) log(LogLevel.DETAIL, Fmt.omitted(trace.size - 14))
             }

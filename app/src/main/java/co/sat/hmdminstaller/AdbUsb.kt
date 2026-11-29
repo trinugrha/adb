@@ -17,20 +17,20 @@ fun AdbController.connectUsb(t: UsbAdbBridge.Target): String? {
         return null
     }
     logStep("HP target: $label")
-    if (!usbBridge.hasPermission(t.device)) logWarn("Izinkan akses USB pada dialog yang muncul di layar HP ini")
+    if (!usbBridge.hasPermission(t.device)) logWarn("Izinkan akses USB pada pertanyaan yang muncul di layar HP ini")
     if (!usbBridge.requestPermission(t.device)) {
         logErr("${RunTitle.CONNECT_USB} gagal: izin akses USB ditolak atau tidak dijawab. Ketuk \"Pilih Perangkat\" lagi, lalu pilih \"Izinkan\"")
         return null
     }
     val port = try { usbBridge.start(t.device) } catch (e: Throwable) {
         logErr(
-            "${RunTitle.CONNECT_USB} gagal: jalur USB ke HP target tidak bisa dibuka. " +
-                "Colok ulang kabel, matikan adb server di PC bila berjalan, lalu coba lagi"
+            "${RunTitle.CONNECT_USB} gagal: HP ini tidak bisa membuka sambungan USB ke HP target. " +
+                "Colok ulang kabel, lalu coba lagi"
         )
         logCause(e)
         return null
     }
-    logWarn("Bila muncul dialog \"Izinkan USB debugging?\" di HP target: centang \"Selalu izinkan\", lalu ketuk \"OK\"")
+    logWarn("Bila muncul pertanyaan \"Izinkan USB debugging?\" di HP target: centang \"Selalu izinkan\", lalu ketuk \"OK\"")
     // Percobaan pertama bisa habis waktu selagi dialog di HP target belum disetujui; coba lagi setelah itu.
     var ok = false
     for (attempt in 1..USB_CONNECT_ATTEMPTS) {
@@ -43,7 +43,7 @@ fun AdbController.connectUsb(t: UsbAdbBridge.Target): String? {
         val pumpErr = usbBridge.lastPumpError
         usbBridge.stop()
         viaUsb = false
-        logErr("${RunTitle.CONNECT_USB} gagal: $connectReasonOrDefault. Pastikan USB debugging aktif dan dialog otorisasi di HP target disetujui")
+        logErr("${RunTitle.CONNECT_USB} gagal: $connectReasonOrDefault. Pastikan USB debugging menyala dan pertanyaan izin di layar HP target sudah disetujui")
         // Penyebab teknis selalu di bawah baris ✗.
         if (lastConnectDetail.isNotEmpty()) logDetail(lastConnectDetail)
         if (pumpErr.isNotEmpty()) logDetail("Jembatan USB: $pumpErr")

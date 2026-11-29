@@ -16,7 +16,7 @@ internal fun MainActivity.confirmExit() {
     val warn = if (busy) "\n\nPerhatian: masih ada proses yang berjalan dan akan ikut terhenti." else ""
     showConfirm(
         "Keluar dari Aplikasi?",
-        "Koneksi ADB akan diputus, layanan latar dihentikan, dan daftar APK dikosongkan.$warn",
+        "Koneksi ke HP target akan diputus dan daftar APK yang dipilih dikosongkan.$warn",
         "Keluar", icon = R.drawable.ic_logout, tone = PopupTone.NAVY
     ) { exitApp() }
 }
@@ -60,7 +60,7 @@ internal fun MainActivity.refreshTargetState(skipInfo: Boolean) {
 
 /** Catatan nasib langkah "Aktifkan MDM Mode" di popup gagal "Pasang Aplikasi + Aktifkan MDM Mode". */
 private fun ownerNote(skipped: Boolean): String =
-    if (skipped) "Catatan: Langkah 'Aktifkan MDM Mode' dilewati karena APK HMDM gagal dipasang."
+    if (skipped) "Catatan: langkah \"Aktifkan MDM Mode\" tidak dijalankan karena APK HMDM gagal dipasang."
     else "Catatan: langkah \"Aktifkan MDM Mode\" tetap dijalankan, hasilnya ada di log."
 
 /** Popup hasil proses [title] di UI thread: ringkasan APK gagal, daftar penyebab + saran, atau pesan berhasil. */
@@ -93,7 +93,7 @@ internal fun MainActivity.showRunResult(title: String, ok: Boolean) {
         val advice = errs.lastOrNull { it.second != null }?.second
         val msg = buildString {
             if (reasons.isNotEmpty()) append("Penyebab:\n").append(reasons)
-            else append("Proses tidak berhasil dan tidak ada penyebab yang tercatat.")
+            else append("Proses tidak berhasil, tetapi penyebabnya tidak tercatat.")
             if (advice != null) append("\n\nLangkah berikutnya: ").append(advice.trimEnd('.')).append('.')
             if (hint.isNotEmpty()) append("\n\n").append(hint)
             if (title == RunTitle.INSTALL_AND_OWNER && adb.ownerSkipped) append("\n\n").append(ownerNote(true))

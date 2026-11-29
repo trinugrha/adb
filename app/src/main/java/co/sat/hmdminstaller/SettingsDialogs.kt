@@ -126,7 +126,7 @@ private class ModelSettingsDialog {
             buildList()
 
             showPopup(
-                "Pengaturan Model Perangkat", "Model yang dikenali untuk memilih POS / PDA / TABLET otomatis.",
+                "Pengaturan Model Perangkat", "Daftar model HP yang dikenali, supaya jenis POS / PDA / TABLET dipilih otomatis.",
                 icon = R.drawable.ic_settings, content = scroll, ownScroll = true, hasInput = true,
                 positive = "Simpan", negative = getString(R.string.action_cancel)
             ) { save() }
@@ -272,7 +272,7 @@ private class VersionSettingsDialog {
             buildFields()
 
             showPopup(
-                "Pengaturan Aplikasi dan Versi", "Daftar aplikasi dan versi yang dicek per jenis perangkat.",
+                "Pengaturan Aplikasi dan Versi", "Daftar aplikasi beserta versinya yang diperiksa untuk tiap jenis perangkat.",
                 icon = R.drawable.ic_settings, content = scroll, ownScroll = true, hasInput = true,
                 positive = "Simpan", negative = getString(R.string.action_cancel)
             ) { save() }
@@ -320,7 +320,7 @@ private class VersionSettingsDialog {
         val form = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(ui.label(pkg, bold = true, size = R.dimen.text_body, color = ui.cText))
-            addView(ui.label("Versi (versionName)", bold = true, color = ui.cText), ui.lpTop(R.dimen.space_lg))
+            addView(ui.label("Versi aplikasi", bold = true, color = ui.cText), ui.lpTop(R.dimen.space_lg))
             addView(inVer, ui.lpField())
         }
         showPopup(
@@ -339,7 +339,7 @@ private class VersionSettingsDialog {
         val inVer = ui.field("contoh: 1.0.0", "")
         val form = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            addView(ui.label("Nama paket", bold = true, color = ui.cText))
+            addView(ui.label("Nama paket aplikasi", bold = true, color = ui.cText))
             addView(inPkg, ui.lpField())
             addView(ui.label("Versi (wajib diisi)", bold = true, color = ui.cText), ui.lpTop(R.dimen.space_lg))
             addView(inVer, ui.lpField())
@@ -357,7 +357,7 @@ private class VersionSettingsDialog {
                     false
                 }
                 ver.isEmpty() -> {
-                    toastLong("Tambah aplikasi gagal: versi tidak boleh kosong. Isi versionName yang diharapkan")
+                    toastLong("Tambah aplikasi gagal: versi tidak boleh kosong. Isi versi aplikasi yang diharapkan")
                     false
                 }
                 pkg in draftPkgs.getValue(current) -> {

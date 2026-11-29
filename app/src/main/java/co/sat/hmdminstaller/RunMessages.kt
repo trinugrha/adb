@@ -31,8 +31,8 @@ object RunMessages {
      * "Pasang Aplikasi + Aktifkan MDM Mode", supaya kalimatnya tidak berbeda.
      */
     const val OWNER_WARNING =
-        "Perhatian: MDM Mode tidak bisa dibatalkan tanpa reset ke pengaturan pabrik. " +
-            "Pastikan semua akun (Google dan lainnya) di HP target sudah dihapus."
+        "Perhatian: MDM Mode tidak bisa dimatikan lagi kecuali HP target di-reset ke pengaturan pabrik. " +
+            "Sebelum lanjut, pastikan semua akun (Google dan lainnya) di HP target sudah dihapus."
 
     /**
      * Isi popup gagal untuk proses tanpa baris ✗ (Pair dengan QR habis waktu, tidak ada HP target di port USB):
@@ -46,7 +46,7 @@ object RunMessages {
         "Periksa:\n" + items.joinToString("\n") { "• $it" }
 
     /** Judul popup bila isian IP / port (dan kode pairing) tidak sesuai standar (Pair dan Connect). */
-    const val INVALID_ADDRESS_TITLE = "Format Tidak Valid"
+    const val INVALID_ADDRESS_TITLE = "Isian Belum Benar"
 
     /** Saran untuk isian yang salah. Satu sumber untuk baris ✗ di log dan popup; [pair] = kode pairing ikut diisi. */
     fun invalidInputAdvice(pair: Boolean): String =
@@ -54,9 +54,9 @@ object RunMessages {
 
     /** Standar isian; ditampilkan sebagai daftar "Periksa" di popup format tidak valid. */
     private fun inputStandard(pair: Boolean): String = checklist(
-        "IP: empat angka 0-255 dipisah titik, contoh 192.168.1.20",
-        "Port: angka 1-65535, contoh 37215",
-        *(if (pair) arrayOf("Kode pairing: 6 digit angka, contoh 123456") else arrayOf<String>())
+        "IP: empat angka (0 sampai 255) dipisah titik, contoh 192.168.1.20",
+        "Port: angka saja (1 sampai 65535), contoh 37215",
+        *(if (pair) arrayOf("Kode pairing: 6 angka, contoh 123456") else arrayOf<String>())
     )
 
     /** Isi popup format tidak valid: butir "Penyebab" per isian yang salah, saran, lalu standar formatnya. */
@@ -66,15 +66,15 @@ object RunMessages {
 
     /** Daftar "Periksa" untuk Pair dengan QR; satu teks dipakai popup waktu habis dan popup proses gagal. */
     val QR_PAIR_CHECKLIST = checklist(
-        "Layar \"Pair device with QR code\" di HP target masih terbuka dan kamera diarahkan ke QR",
-        "HP target dan HP ini satu jaringan Wi-Fi (client isolation mati)"
+        "Layar \"Pair device with QR code\" di HP target masih terbuka dan kameranya diarahkan ke QR",
+        "HP target dan HP ini tersambung ke Wi-Fi yang sama (bukan Wi-Fi tamu)"
     )
 
     /** Daftar "Periksa" saat tidak ada HP target di port USB (popup Connect USB sebelum proses dimulai). */
     val NO_USB_TARGET_CHECKLIST = checklist(
         "Kabel OTG terpasang kuat ke HP target",
-        "USB debugging aktif di Opsi Developer HP target",
-        "Mode USB di HP target: \"Transfer file\""
+        "USB debugging sudah dinyalakan di Opsi Developer HP target",
+        "Mode USB di HP target dipilih \"Transfer file\""
     )
 
     /**
@@ -85,33 +85,33 @@ object RunMessages {
     fun failureHint(title: String, installFailed: Boolean = true): String = when (title) {
         RunTitle.PAIR_QR -> QR_PAIR_CHECKLIST
         RunTitle.PAIR -> checklist(
-            "IP, port pairing, dan kode 6 digit sesuai layar \"Pair device with pairing code\" di HP target",
-            "Kode belum kedaluwarsa (muncul ulang bila layar ditutup)",
-            "HP target dan HP ini satu jaringan Wi-Fi"
+            "IP, port, dan kode 6 angka sama dengan yang tampil di layar \"Pair device with pairing code\" di HP target",
+            "Kode belum kedaluwarsa (kode baru muncul bila layar ditutup lalu dibuka lagi)",
+            "HP target dan HP ini tersambung ke Wi-Fi yang sama"
         )
         RunTitle.CONNECT_USB -> checklist(
-            "Kabel USB terpasang kuat dan tidak terlepas",
-            "Izin akses USB di layar HP ini dipilih \"Izinkan\"",
-            "Dialog \"Izinkan USB debugging?\" di HP target disetujui (centang \"Selalu izinkan\")",
-            "Mode USB di HP target: \"Transfer file\""
+            "Kabel USB terpasang kuat",
+            "Pertanyaan izin akses USB di layar HP ini dijawab \"Izinkan\"",
+            "Pertanyaan \"Izinkan USB debugging?\" di layar HP target sudah disetujui (centang \"Selalu izinkan\")",
+            "Mode USB di HP target dipilih \"Transfer file\""
         )
         RunTitle.CONNECT -> checklist(
-            "IP dan port sesuai layar Wireless debugging di HP target",
-            "HP target dan HP ini satu jaringan Wi-Fi",
-            "Pairing sudah dilakukan bila diminta"
+            "IP dan port sama dengan yang tampil di layar utama Wireless debugging HP target",
+            "HP target dan HP ini tersambung ke Wi-Fi yang sama",
+            "Pair sudah dilakukan lebih dulu (bila HP target belum pernah di-pair)"
         )
         RunTitle.INSTALL_AND_OWNER ->
             if (installFailed) failureHint(RunTitle.INSTALL) else failureHint(RunTitle.SET_OWNER)
         RunTitle.INSTALL -> checklist(
             "Layar HP target menyala dan koneksi masih tersambung",
-            "Penyimpanan HP target cukup",
-            "Versi APK tidak lebih rendah dari yang sudah terpasang",
-            "Dialog di HP target (bila muncul) disetujui"
+            "Ruang penyimpanan HP target masih cukup",
+            "Versi APK tidak lebih lama dari yang sudah terpasang",
+            "Bila ada pertanyaan yang muncul di layar HP target, pilih setuju"
         )
         RunTitle.SET_OWNER -> checklist(
             "Semua akun (Google dan lainnya) di HP target sudah dihapus",
-            "HP target baru atau baru direset ke pengaturan pabrik",
-            "Belum ada MDM Mode dari aplikasi lain di HP target"
+            "HP target baru, atau baru saja di-reset ke pengaturan pabrik",
+            "Tidak ada aplikasi lain yang sudah memakai MDM Mode di HP target"
         )
         RunTitle.CLEAR_KASPERSKY -> checklist(
             "Koneksi ke HP target masih tersambung",
@@ -143,8 +143,8 @@ object RunMessages {
             RunTitle.PAIR ->
                 "Pairing dengan HP target berhasil.\n\nLangkah berikutnya: ${AdbMessages.NEXT_AFTER_PAIR}."
             RunTitle.PAIR_QR ->
-                if (connNow != null) "Pairing berhasil dan sudah terhubung ke $connNow.\n\n$nextAfterConnect"
-                else "Pairing berhasil, tetapi port connect tidak ditemukan otomatis.\n\nLangkah berikutnya: ${AdbMessages.CONNECT_MANUALLY}."
+                if (connNow != null) "Pair berhasil dan HP ini sudah tersambung ke $connNow.\n\n$nextAfterConnect"
+                else "Pair berhasil, tetapi port untuk Connect tidak ditemukan otomatis.\n\nLangkah berikutnya: ${AdbMessages.CONNECT_MANUALLY}."
             RunTitle.CONNECT -> "Berhasil terhubung ke ${connNow ?: "HP target"}.\n\n$nextAfterConnect"
             RunTitle.CONNECT_USB -> "Berhasil terhubung ke HP target lewat kabel USB.\n\n$nextAfterConnect"
             RunTitle.DISCONNECT -> "Koneksi ke HP target sudah diputus.\n\nLangkah berikutnya: sambungkan ulang lewat ${AdbMessages.HOW_TO_CONNECT}."
@@ -157,8 +157,8 @@ object RunMessages {
             // baris ✓ di log ("sudah aktif ... tidak perlu diubah lagi"). Setelah diaktifkan, sesi USB putus (connNow null).
             RunTitle.ENABLE_TCPIP -> {
                 val head =
-                    if (connNow != null) "Mode nirkabel (TCP/IP) sudah aktif di HP target, tidak perlu diubah lagi."
-                    else "Mode nirkabel (TCP/IP) berhasil diaktifkan di HP target."
+                    if (connNow != null) "Mode nirkabel sudah aktif di HP target, tidak perlu diaktifkan lagi."
+                    else "Mode nirkabel berhasil diaktifkan di HP target."
                 "$head\n\nLangkah berikutnya: ${AdbMessages.nextAfterTcpip(AdbController.TCPIP_PORT)}."
             }
             else -> null

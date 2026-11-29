@@ -61,14 +61,14 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
             mgr ?: AdbManager(appContext).also {
                 mgr = it
                 it.keyResetReason?.let { r ->
-                    logWarn("Kunci ADB dibuat ulang: $r. HP target yang sudah di-pair harus di-pair ulang")
+                    logWarn("Kunci keamanan aplikasi dibuat ulang: $r. HP target yang sudah di-pair harus di-pair ulang")
                 }
             }
         }
 
     /** Panggil dari thread latar saat aplikasi dibuka agar kunci siap sebelum dipakai. */
     fun warmUp() {
-        try { manager } catch (e: Throwable) { logWarn("Kunci ADB belum siap"); logCause(e) }
+        try { manager } catch (e: Throwable) { logWarn("Kunci keamanan aplikasi belum siap"); logCause(e) }
     }
 
     /** Dipakai agar probe dari thread pemantau tidak tumpang tindih dengan operasi di thread kerja. */
@@ -121,7 +121,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
                 forcedDown = true
                 connCache = false
                 setDrop("Wi-Fi HP ini hilang")
-                logWarn("Wi-Fi terputus, koneksi ADB ditutup")
+                logWarn("Wi-Fi terputus, koneksi ke HP target ditutup")
                 mgr?.disconnect()
             } finally {
                 wifiLostChecking.set(false)
@@ -289,7 +289,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
 
     /** Sesi dinyatakan mati (probe gagal berulang): tandai putus dan tutup soket di thread latar. */
     fun markDead() {
-        logWarn("Pemeriksaan koneksi gagal berulang, koneksi ditutup")
+        logWarn("HP target tidak menjawab berkali-kali, koneksi ditutup")
         forcedDown = true
         connCache = false
         daemon { mgr?.disconnect() }
@@ -312,7 +312,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
                 logErr("${RunTitle.PAIR} gagal: ditolak HP target. Cek kode dan port pairing")
                 false
             } else {
-                logOk("Pairing berhasil: $addr")
+                logOk("Pair berhasil: $addr")
                 true
             }
         } catch (e: Throwable) {
@@ -324,7 +324,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
 
     /** Cari port connect HP target (layanan mDNS `_adb-tls-connect`) pada [host] yang sama. Null bila tidak ketemu. */
     fun findConnectAddr(host: String, timeoutMs: Long = 15_000): String? {
-        logStep("Mencari port connect $host lewat mDNS…")
+        logStep("Mencari port untuk Connect di $host…")
         return AdbDiscovery.find(appContext, AdbDiscovery.TYPE_CONNECT, timeoutMs, AtomicBoolean(false)) { _, h, p ->
             h == host && reachable("$h:$p")
         }?.addr
@@ -423,7 +423,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
             true
         } catch (e: Throwable) {
             logErr(
-                "${RunTitle.DISCONNECT} gagal: koneksi tidak bisa ditutup dengan bersih. " +
+                "${RunTitle.DISCONNECT} gagal: koneksi tidak bisa diputus dengan benar. " +
                     "Cabut kabel atau matikan Wireless debugging di HP target, lalu cek status koneksi"
             )
             logCause(e)

@@ -248,12 +248,12 @@ private fun AdbController.logStall(sendingDone: Boolean, sent: Long, total: Long
     // Setelah APK terkirim penuh, "terkirim X dari X" tidak berguna; cukup sebut ukurannya.
     if (sendingDone) {
         logWarn(
-            "Pengiriman macet: tidak ada jawaban dari HP target selama ${STALL_REPLY_MS / 1000} dtk " +
+            "Pengiriman APK terhenti: HP target tidak menjawab selama ${STALL_REPLY_MS / 1000} detik " +
                 "setelah APK terkirim penuh (${Fmt.size(total)})"
         )
     } else {
         logWarn(
-            "Pengiriman macet: tidak ada kemajuan selama ${STALL_SENDING_MS / 1000} dtk " +
+            "Pengiriman APK terhenti: tidak ada kemajuan selama ${STALL_SENDING_MS / 1000} detik " +
                 "(terkirim ${Fmt.size(sent)} dari ${Fmt.size(total)})"
         )
     }

@@ -22,13 +22,13 @@ object AdbMessages {
     private val installReasons = mapOf(
         "INSTALL_FAILED_ALREADY_EXISTS" to "sudah terpasang",
         "INSTALL_FAILED_VERSION_DOWNGRADE" to "versi lebih rendah dari yang terpasang",
-        "INSTALL_FAILED_UPDATE_INCOMPATIBLE" to "tanda tangan berbeda dengan versi terpasang",
+        "INSTALL_FAILED_UPDATE_INCOMPATIBLE" to "tanda tangan aplikasi berbeda dengan versi yang terpasang",
         "INSTALL_FAILED_INSUFFICIENT_STORAGE" to "penyimpanan HP target penuh",
         "INSTALL_FAILED_INVALID_APK" to "file APK rusak atau tidak valid",
-        "INSTALL_FAILED_NO_MATCHING_ABIS" to "arsitektur CPU tidak cocok",
+        "INSTALL_FAILED_NO_MATCHING_ABIS" to "APK tidak cocok dengan jenis prosesor HP target",
         "INSTALL_FAILED_OLDER_SDK" to "versi Android HP target terlalu lama",
-        "INSTALL_FAILED_USER_RESTRICTED" to "pemasangan dibatasi kebijakan HP target",
-        "INSTALL_FAILED_TEST_ONLY" to "APK bertanda test-only"
+        "INSTALL_FAILED_USER_RESTRICTED" to "HP target melarang pemasangan aplikasi",
+        "INSTALL_FAILED_TEST_ONLY" to "APK ini khusus uji coba (test-only)"
     )
 
     /** Saran perbaikan per kode install; hanya dipakai di baris ✗ akhir, ditulis sebagai kalimat sendiri. */
@@ -37,7 +37,7 @@ object AdbMessages {
         "INSTALL_FAILED_UPDATE_INCOMPATIBLE" to "Uninstall versi yang terpasang dulu, lalu pasang ulang",
         "INSTALL_FAILED_INSUFFICIENT_STORAGE" to "Kosongkan penyimpanan HP target, lalu coba lagi",
         "INSTALL_FAILED_INVALID_APK" to "Pilih ulang file APK yang utuh",
-        "INSTALL_FAILED_NO_MATCHING_ABIS" to "Gunakan APK yang cocok dengan arsitektur CPU HP target",
+        "INSTALL_FAILED_NO_MATCHING_ABIS" to "Gunakan APK yang sesuai dengan prosesor HP target",
         "INSTALL_FAILED_OLDER_SDK" to "Gunakan APK yang mendukung versi Android HP target",
         "INSTALL_FAILED_USER_RESTRICTED" to "Lepas pembatasan pemasangan di HP target, lalu coba lagi",
         "INSTALL_FAILED_TEST_ONLY" to "Gunakan APK rilis, bukan APK test-only"
@@ -55,9 +55,9 @@ object AdbMessages {
                 else "koneksi ke HP target terputus, kemungkinan Wi-Fi HP target mati atau di luar jangkauan. " +
                     "Nyalakan Wi-Fi dan Wireless debugging di HP target, ketuk \"Connect\" lagi, lalu pasang ulang APK"
             stalled ->
-                if (!advice) "pengiriman macet"
-                else if (viaUsb) "pengiriman macet. Cabut-colok kabel USB, lalu ketuk \"Pilih Perangkat\" lagi"
-                else "pengiriman macet. Pastikan HP target menyala dan satu jaringan Wi-Fi, lalu ketuk \"Connect\" lagi"
+                if (!advice) "pengiriman APK terhenti"
+                else if (viaUsb) "pengiriman APK terhenti. Cabut dan colok lagi kabel USB, lalu ketuk \"Pilih Perangkat\""
+                else "pengiriman APK terhenti. Pastikan HP target menyala dan satu Wi-Fi dengan HP ini, lalu ketuk \"Connect\" lagi"
             friendly != null ->
                 "$friendly ($code)" + (if (advice) code?.let { installAdvice[it] }?.let { ". $it" }.orEmpty() else "")
             code != null -> code
@@ -80,12 +80,12 @@ object AdbMessages {
         val l = out.lowercase()
         return when {
             "already has a device owner" in l || "device owner is already set" in l ->
-                "HP target sudah memiliki device owner. Reset HP target ke pengaturan pabrik bila ingin menggantinya"
+                "HP target sudah memakai MDM Mode (device owner) dari aplikasi lain. Reset HP target ke pengaturan pabrik bila ingin menggantinya"
             "accounts" in l -> "masih ada akun (Google dan lainnya) di HP target. Hapus akun atau reset HP target"
-            "provisioned" in l || "already been set up" in l -> "HP target sudah melewati setup awal. Reset HP target ke pengaturan pabrik"
+            "provisioned" in l || "already been set up" in l -> "HP target sudah pernah selesai disiapkan (setup awal). Reset HP target ke pengaturan pabrik"
             "unknown admin" in l || "does not exist" in l || "can't find admin" in l || ("not found" in l && "admin" in l) ->
                 "HMDM belum terpasang di HP target. Jalankan \"Pasang Aplikasi\" terlebih dahulu"
-            else -> "perintah ditolak HP target. Pastikan HP target baru di-reset dan belum ada akun (Google dan lainnya)"
+            else -> "HP target menolak perintah. Pastikan HP target baru di-reset dan belum ada akun (Google dan lainnya)"
         }
     }
 
@@ -130,14 +130,14 @@ object AdbMessages {
     const val NEXT_AFTER_CONNECT = "pilih file APK lalu ketuk \"Pasang Aplikasi\", atau ketuk \"Aktifkan MDM Mode\""
 
     /** Langkah setelah Pair manual berhasil: IP connect terisi otomatis, tinggal port. Satu sumber untuk log dan popup. */
-    const val NEXT_AFTER_PAIR = "isi port connect (layar utama Wireless debugging HP target), lalu ketuk \"Connect\""
+    const val NEXT_AFTER_PAIR = "isi port di kolom Connect (lihat layar utama Wireless debugging di HP target), lalu ketuk \"Connect\""
 
     /** Langkah bila port connect tidak ditemukan otomatis (Pair dengan QR). Satu sumber untuk log dan popup. */
-    const val CONNECT_MANUALLY = "isi IP dan port connect (layar utama Wireless debugging HP target), lalu ketuk \"Connect\""
+    const val CONNECT_MANUALLY = "isi IP dan port di kolom Connect (lihat layar utama Wireless debugging di HP target), lalu ketuk \"Connect\""
 
     /** Alasan Pair dengan QR habis waktu. Satu sumber untuk baris ✗ di log dan isi popup. */
     fun qrPairTimeout(seconds: Long) =
-        "HP target tidak memindai QR dalam $seconds dtk, atau layanan pairing tidak ditemukan"
+        "HP target belum memindai QR dalam $seconds detik, atau HP ini tidak menemukan HP target"
 
     /** Petunjuk setelah mode nirkabel (TCP/IP) aktif. Tanpa Pair: port tetap 5555, cukup Connect. Satu sumber untuk log dan popup. */
     fun nextAfterTcpip(port: Int) =
@@ -176,8 +176,8 @@ object AdbMessages {
             chain.any { it is java.net.UnknownHostException || it is java.net.NoRouteToHostException } || "unreachable" in text ->
                 "HP target tidak terjangkau"
             chain.any { it is javax.net.ssl.SSLException } || "handshake" in text || "certificate" in text ->
-                "jabat tangan TLS gagal"
-            else -> "kesalahan koneksi tak terduga"
+                "gagal membuat sambungan aman dengan HP target"
+            else -> "terjadi masalah koneksi yang tidak dikenali"
         }
     }
 }

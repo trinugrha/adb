@@ -167,7 +167,7 @@ internal fun MainActivity.setupConnectionButtons() {
 
 /**
  * Periksa isian [title] (Pair atau Connect) terhadap standar: IP dan port, plus kode pairing bila [codeText] diberikan
- * (Pair). Bila ada yang salah: catat di log, tampilkan popup "Format Tidak Valid", dan kembalikan true supaya
+ * (Pair). Bila ada yang salah: catat di log, tampilkan popup "Isian Belum Benar", dan kembalikan true supaya
  * prosesnya tidak dimulai. Kolom kosong tidak dihitung salah; itu tetap ditangani pesan "Isi ... terlebih dahulu"
  * di proses.
  */
@@ -253,7 +253,7 @@ internal fun MainActivity.setupActionButtons() {
     button(R.id.btnOwner).setOnClickListener {
         showConfirm(
             "Aktifkan MDM Mode?",
-            "HMDM akan dijadikan MDM Mode di HP target.\n\n${RunMessages.OWNER_WARNING}",
+            "Aplikasi HMDM akan dijadikan pengelola penuh (MDM Mode) di HP target.\n\n${RunMessages.OWNER_WARNING}",
             "Aktifkan"
         ) {
             runSkippingInfo(RunTitle.SET_OWNER) { doSetOwner() }
@@ -263,7 +263,7 @@ internal fun MainActivity.setupActionButtons() {
         showConfirm(
             "Hapus Data Aplikasi Kaspersky?",
             "Semua data dan pengaturan aplikasi Kaspersky di HP target akan dihapus.\n\n" +
-                "Langkah berikutnya: matikan Aplikasi Admin Kaspersky di HP target secara manual (Langkah 2).",
+                "Langkah berikutnya: matikan Aplikasi Admin Kaspersky lewat pengaturan HP target (Langkah 2).",
             "Hapus"
         ) {
             runSkippingInfo(RunTitle.CLEAR_KASPERSKY) { adb.clearKasperskyData() }
@@ -273,7 +273,7 @@ internal fun MainActivity.setupActionButtons() {
         showConfirm(
             "Uninstall Aplikasi Kaspersky?",
             "Aplikasi Kaspersky akan di-uninstall dari HP target.\n\n" +
-                "Perhatian: pastikan Langkah 2 (mematikan Aplikasi Admin Kaspersky) sudah dilakukan. Bila belum, uninstall akan ditolak.",
+                "Perhatian: pastikan Langkah 2 (mematikan Aplikasi Admin Kaspersky) sudah dilakukan. Kalau belum, HP target akan menolak uninstall.",
             "Uninstall"
         ) {
             runSkippingInfo(RunTitle.UNINSTALL_KASPERSKY) { adb.uninstallKaspersky() }
@@ -287,7 +287,7 @@ internal fun MainActivity.setupActionButtons() {
         val list = apks.toList()
         showConfirm(
             "Pasang Aplikasi + Aktifkan MDM Mode?",
-            "APK akan dipasang, lalu HMDM dijadikan MDM Mode di HP target.\n\n${RunMessages.OWNER_WARNING}",
+            "APK yang dipilih akan dipasang, lalu HMDM dijadikan MDM Mode di HP target.\n\n${RunMessages.OWNER_WARNING}",
             "Lanjutkan"
         ) {
             runSkippingInfo(RunTitle.INSTALL_AND_OWNER) {

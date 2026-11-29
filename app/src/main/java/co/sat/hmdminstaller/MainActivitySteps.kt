@@ -47,7 +47,7 @@ internal fun MainActivity.showQrPairing() {
     }
     val dialog = showPopup(
         "Scan QR untuk Pair",
-        "HP target: Opsi Developer › Wireless debugging › Pair device with QR code, lalu arahkan kamera ke QR ini.",
+        "Di HP target, buka Opsi Developer › Wireless debugging › Pair device with QR code, lalu arahkan kamera ke QR ini.",
         icon = R.drawable.ic_wifi, content = box, positive = null, negative = getString(R.string.action_cancel),
         onDismiss = { cancel.set(true) }
     )
@@ -92,7 +92,7 @@ internal fun MainActivity.doPairQr(f: AdbDiscovery.Found, password: String): Boo
     try { Thread.sleep(2_000) } catch (e: InterruptedException) { }
     val ca = adb.findConnectAddr(f.host)
     if (ca == null) {
-        log(LogLevel.WARN, "Port connect tidak ditemukan otomatis")
+        log(LogLevel.WARN, "Port untuk Connect tidak ditemukan otomatis")
         log(LogLevel.STEP, "Berikutnya: ${AdbMessages.CONNECT_MANUALLY}")
         return true
     }
@@ -114,7 +114,7 @@ internal fun MainActivity.doPair(addr: String, code: String, showNext: Boolean =
         runOnUiThread {
             if (pairIp.isNotEmpty()) edtConnIp.setText(pairIp)
             if (showNext && pairIp.isNotEmpty()) {
-                log(LogLevel.STEP, "IP connect diisi otomatis: $pairIp")
+                log(LogLevel.STEP, "IP untuk Connect terisi otomatis: $pairIp")
                 log(LogLevel.STEP, "Berikutnya: ${AdbMessages.NEXT_AFTER_PAIR}")
                 // Arahkan input ke kolom port Connect dan buka keyboard, supaya port bisa langsung diketik.
                 edtConnPort.requestFocus()

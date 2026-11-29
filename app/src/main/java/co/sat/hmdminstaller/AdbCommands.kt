@@ -77,7 +77,7 @@ fun AdbController.enableTcpip(): Boolean {
         return false
     }
     if (queryTcpipActive() == true) {
-        logOk("Mode nirkabel (TCP/IP) sudah aktif di HP target, tidak perlu diubah lagi")
+        logOk("Mode nirkabel sudah aktif di HP target, tidak perlu diaktifkan lagi")
         return true
     }
     logCmd("adb tcpip $TCPIP_PORT")
@@ -87,13 +87,13 @@ fun AdbController.enableTcpip(): Boolean {
     val failed = out.contains("error", ignoreCase = true) || out.contains("failed", ignoreCase = true)
     val restarted = out.contains("restarting", ignoreCase = true)
     if (failed || (!restarted && out.isNotBlank())) {
-        val reason = "HP target menolak perintah tcpip. Cek koneksi USB, lalu coba lagi"
+        val reason = "HP target menolak perintah mode nirkabel. Cek kabel USB, lalu coba lagi"
         logErr("${RunTitle.ENABLE_TCPIP} gagal: $reason")
         logRaw(out, reason)
         return false
     }
     // Tanpa output = adbd sudah restart dan menutup stream lebih dulu, tetap dianggap berhasil.
-    logOk("Mode nirkabel (TCP/IP) aktif di port $TCPIP_PORT, koneksi USB terputus otomatis")
+    logOk("Mode nirkabel aktif di port $TCPIP_PORT. Koneksi USB akan terputus sendiri")
     logStep("Berikutnya: ${AdbMessages.nextAfterTcpip(TCPIP_PORT)}")
     closeSessionAfterTcpip()
     return true

@@ -292,7 +292,7 @@ class MainActivity : AppCompatActivity() {
             var ok = false
             try { ok = work() } catch (e: Throwable) {
                 runOnUiThread {
-                    log(LogLevel.ERR, "$title gagal: kesalahan tak terduga. Coba lagi, dan laporkan bila berulang")
+                    log(LogLevel.ERR, "$title gagal: terjadi masalah yang tidak dikenali. Coba lagi, dan laporkan bila berulang")
                     log(LogLevel.DETAIL, Fmt.cause(e))
                 }
             }
