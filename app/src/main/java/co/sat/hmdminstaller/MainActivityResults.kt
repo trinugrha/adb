@@ -58,6 +58,11 @@ internal fun MainActivity.refreshTargetState(skipInfo: Boolean) {
     }
 }
 
+/** Catatan nasib langkah "Aktifkan MDM Mode" di popup gagal "Pasang Aplikasi + Aktifkan MDM Mode". */
+private fun ownerNote(skipped: Boolean): String =
+    if (skipped) "Catatan: Langkah 'Aktifkan MDM Mode' dilewati karena APK HMDM gagal dipasang."
+    else "Catatan: langkah \"Aktifkan MDM Mode\" tetap dijalankan, hasilnya ada di log."
+
 /** Popup hasil proses [title] di UI thread: ringkasan APK gagal, daftar penyebab + saran, atau pesan berhasil. */
 internal fun MainActivity.showRunResult(title: String, ok: Boolean) {
     val inst = adb.lastInstall
@@ -71,7 +76,7 @@ internal fun MainActivity.showRunResult(title: String, ok: Boolean) {
                 "Penyebab:\n$shown$more\n\n" +
                 "Langkah berikutnya: perbaiki penyebabnya, lalu pasang ulang APK yang gagal." +
                 (if (inst.ok > 0) " APK yang berhasil tidak perlu dipasang ulang." else "") +
-                (if (title == RunTitle.INSTALL_AND_OWNER) "\n\nCatatan: langkah \"Aktifkan MDM Mode\" tetap dijalankan, hasilnya ada di log." else "") +
+                (if (title == RunTitle.INSTALL_AND_OWNER) "\n\n" + ownerNote(adb.ownerSkipped) else "") +
                 "\n\n${AdbMessages.SEE_LOG}"
         )
     } else if (!ok) {
@@ -91,6 +96,7 @@ internal fun MainActivity.showRunResult(title: String, ok: Boolean) {
             else append("Proses tidak berhasil dan tidak ada penyebab yang tercatat.")
             if (advice != null) append("\n\nLangkah berikutnya: ").append(advice.trimEnd('.')).append('.')
             if (hint.isNotEmpty()) append("\n\n").append(hint)
+            if (title == RunTitle.INSTALL_AND_OWNER && adb.ownerSkipped) append("\n\n").append(ownerNote(true))
             append("\n\n").append(AdbMessages.SEE_LOG)
         }
         showConnProblem(popupTitle, msg)

@@ -270,7 +270,9 @@ internal fun MainActivity.setupActionButtons() {
             "APK akan dipasang, lalu HMDM dijadikan MDM Mode di HP target.\n\n${RunMessages.OWNER_WARNING}",
             "Lanjutkan"
         ) {
-            runSkippingInfo(RunTitle.INSTALL_AND_OWNER) { adb.installAndOwner(list) }
+            runSkippingInfo(RunTitle.INSTALL_AND_OWNER) {
+                adb.installAndOwner(list) { apkPackage(it) == AdbController.HMDM_PACKAGE }
+            }
         }
     }
 }

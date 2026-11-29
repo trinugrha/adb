@@ -90,10 +90,21 @@ internal fun AdbController.install(apks: List<ApkItem>): Boolean {
     return failed.isEmpty()
 }
 
-internal fun AdbController.installAndOwner(apks: List<ApkItem>): Boolean {
+/**
+ * Pasang APK, lalu aktifkan MDM Mode. [isHmdm] menandai APK HMDM di daftar; bila APK itu gagal dipasang, langkah
+ * MDM Mode dilewati (ditandai lewat [AdbController.ownerSkipped]). Gagalnya APK lain tidak menghentikan langkah MDM Mode.
+ */
+internal fun AdbController.installAndOwner(apks: List<ApkItem>, isHmdm: (ApkItem) -> Boolean = { false }): Boolean {
+    ownerSkipped = false
     if (!ensureConnected()) return false
-    // Walau sebagian APK gagal, tetap coba set device owner (HMDM mungkin sudah terpasang).
     val installOk = install(apks)
+    val hmdmNames = apks.filter(isHmdm).map { it.name }.toSet()
+    if (lastInstall?.failed?.any { it.first in hmdmNames } == true) {
+        ownerSkipped = true
+        logWarn("Langkah \"${RunTitle.SET_OWNER}\" dilewati karena APK HMDM gagal dipasang")
+        return false
+    }
+    // Walau APK lain gagal, tetap coba set device owner (HMDM terpasang atau sudah ada di HP target).
     logStep("Lanjut: ${RunTitle.SET_OWNER}")
     val ownerOk = setDeviceOwner()
     return installOk && ownerOk

@@ -442,6 +442,9 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
     class InstallSummary(val total: Int, val ok: Int, val failed: List<Pair<String, String>>)
     @Volatile var lastInstall: InstallSummary? = null
 
+    /** true bila langkah "Aktifkan MDM Mode" dilewati karena APK HMDM gagal dipasang (untuk popup di UI). */
+    @Volatile var ownerSkipped = false
+
     /**
      * Bersihkan sesi setelah `adb tcpip`: adbd restart sehingga sesi USB pasti putus (tanpa log error).
      * Dipakai oleh [enableTcpip] di AdbCommands.kt.
