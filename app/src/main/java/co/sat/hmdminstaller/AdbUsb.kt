@@ -16,8 +16,8 @@ fun AdbController.connectUsb(t: UsbAdbBridge.Target): String? {
         logErr("${RunTitle.CONNECT_USB} gagal: $label sudah tidak terpasang. Colok ulang kabel, lalu ketuk \"Pilih Perangkat\" lagi")
         return null
     }
-    logStep("HP target: $label")
-    if (!usbBridge.hasPermission(t.device)) logWarn("Izinkan akses USB pada pertanyaan yang muncul di layar HP ini")
+    logStep("HP target yang dipilih: $label")
+    if (!usbBridge.hasPermission(t.device)) logWarn("Di layar HP ini akan muncul pertanyaan izin akses USB, ketuk \"Izinkan\"")
     if (!usbBridge.requestPermission(t.device)) {
         logErr("${RunTitle.CONNECT_USB} gagal: izin akses USB ditolak atau tidak dijawab. Ketuk \"Pilih Perangkat\" lagi, lalu pilih \"Izinkan\"")
         return null
@@ -30,7 +30,7 @@ fun AdbController.connectUsb(t: UsbAdbBridge.Target): String? {
         logCause(e)
         return null
     }
-    logWarn("Bila muncul pertanyaan \"Izinkan USB debugging?\" di HP target: centang \"Selalu izinkan\", lalu ketuk \"OK\"")
+    logWarn("Di layar HP target mungkin muncul pertanyaan \"Izinkan USB debugging?\". Bila muncul, centang \"Selalu izinkan\", lalu ketuk \"OK\"")
     // Percobaan pertama bisa habis waktu selagi dialog di HP target belum disetujui; coba lagi setelah itu.
     var ok = false
     for (attempt in 1..USB_CONNECT_ATTEMPTS) {

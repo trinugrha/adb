@@ -95,15 +95,15 @@ object VersionStore {
      */
     fun parseJson(text: String, types: List<String>): Map<String, Pair<List<String>, Map<String, String>>> {
         val root = parseJsonObject(text)
-        val tObj = root.optJSONObject("types") ?: throw IllegalArgumentException("data \"types\" tidak ditemukan")
+        val tObj = root.optJSONObject("types") ?: throw IllegalArgumentException("isi file tidak sesuai, bukan hasil Export dari aplikasi ini")
         val res = LinkedHashMap<String, Pair<List<String>, Map<String, String>>>()
         for (t in types) {
             val o = tObj.optJSONObject(t) ?: continue
-            val arr = o.optJSONArray("packages") ?: throw IllegalArgumentException("daftar paket $t tidak ada")
+            val arr = o.optJSONArray("packages") ?: throw IllegalArgumentException("daftar aplikasi untuk $t tidak ada di file")
             val list = ArrayList<String>()
             for (i in 0 until arr.length()) {
                 val pkg = arr.optString(i, "").trim()
-                if (!isValidPackageName(pkg)) throw IllegalArgumentException("nama paket tidak valid di $t: $pkg")
+                if (!isValidPackageName(pkg)) throw IllegalArgumentException("nama paket aplikasi di daftar $t tidak valid ($pkg)")
                 if (pkg !in list) list.add(pkg)
             }
             val vObj = o.optJSONObject("versions")
@@ -116,7 +116,7 @@ object VersionStore {
             }
             res[t] = list to vers
         }
-        if (res.isEmpty()) throw IllegalArgumentException("tidak ada jenis perangkat yang dikenal")
+        if (res.isEmpty()) throw IllegalArgumentException("file tidak berisi jenis perangkat (POS / PDA / TABLET) yang dikenal")
         return res
     }
 }

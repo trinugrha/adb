@@ -47,5 +47,5 @@ fun Iterable<String>.cleaned(): List<String> = map { it.trim() }.filter { it.isN
 fun parseJsonObject(text: String): JSONObject = try {
     JSONObject(text)
 } catch (e: Exception) {
-    throw IllegalArgumentException("bukan file JSON yang valid")
+    throw IllegalArgumentException("isi file bukan data Export yang benar (rusak atau salah file)")
 }

@@ -275,7 +275,7 @@ class MainActivity : AppCompatActivity() {
     internal fun run(title: String, work: () -> Boolean) {
         if (busy) return
         if (adb.opRunning) {
-            log(LogLevel.WARN, "Proses sebelumnya masih berjalan di latar belakang. Tunggu sampai selesai")
+            log(LogLevel.WARN, "Proses sebelumnya masih berjalan. Tunggu sampai selesai, lalu coba lagi")
             return
         }
         adb.opRunning = true
@@ -292,7 +292,7 @@ class MainActivity : AppCompatActivity() {
             var ok = false
             try { ok = work() } catch (e: Throwable) {
                 runOnUiThread {
-                    log(LogLevel.ERR, "$title gagal: terjadi masalah yang tidak dikenali. Coba lagi, dan laporkan bila berulang")
+                    log(LogLevel.ERR, "$title gagal: terjadi masalah yang penyebabnya belum diketahui. Coba lagi, dan laporkan bila terulang")
                     log(LogLevel.DETAIL, Fmt.cause(e))
                 }
             }

@@ -92,7 +92,7 @@ internal fun MainActivity.doPairQr(f: AdbDiscovery.Found, password: String): Boo
     try { Thread.sleep(2_000) } catch (e: InterruptedException) { }
     val ca = adb.findConnectAddr(f.host)
     if (ca == null) {
-        log(LogLevel.WARN, "Port untuk Connect tidak ditemukan otomatis")
+        log(LogLevel.WARN, "Nomor port untuk Connect tidak ditemukan otomatis")
         log(LogLevel.STEP, "Berikutnya: ${AdbMessages.CONNECT_MANUALLY}")
         return true
     }
@@ -114,7 +114,7 @@ internal fun MainActivity.doPair(addr: String, code: String, showNext: Boolean =
         runOnUiThread {
             if (pairIp.isNotEmpty()) edtConnIp.setText(pairIp)
             if (showNext && pairIp.isNotEmpty()) {
-                log(LogLevel.STEP, "IP untuk Connect terisi otomatis: $pairIp")
+                log(LogLevel.STEP, "IP untuk Connect sudah diisi otomatis: $pairIp")
                 log(LogLevel.STEP, "Berikutnya: ${AdbMessages.NEXT_AFTER_PAIR}")
                 // Arahkan input ke kolom port Connect dan buka keyboard, supaya port bisa langsung diketik.
                 edtConnPort.requestFocus()

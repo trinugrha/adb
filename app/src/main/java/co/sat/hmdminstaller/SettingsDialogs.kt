@@ -26,9 +26,9 @@ private fun MainActivity.pickExport(what: String, fileName: String, buildJson: (
     onExportPicked = { uri ->
         try {
             writeText(uri, buildJson())
-            toastLong("Export $what selesai")
+            toastLong("Export $what berhasil. File sudah disimpan di lokasi yang kamu pilih")
         } catch (e: Exception) {
-            val msg = "Export $what gagal: file tidak bisa ditulis. Pilih lokasi lain, lalu coba lagi"
+            val msg = "Export $what gagal: file tidak bisa disimpan di lokasi itu. Pilih lokasi lain, lalu coba lagi"
             toastLong(msg)
             log(LogLevel.ERR, msg)
             log(LogLevel.DETAIL, Fmt.cause(e))
@@ -45,17 +45,17 @@ private fun MainActivity.pickImport(what: String, onParsed: (String) -> Set<Stri
     onImportPicked = { uri ->
         try {
             val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                ?: throw IOException("tidak bisa membaca file")
-            if (bytes.size > MAX_IMPORT_BYTES) throw IllegalArgumentException("file terlalu besar")
+                ?: throw IOException("tidak bisa membuka file itu")
+            if (bytes.size > MAX_IMPORT_BYTES) throw IllegalArgumentException("file terlalu besar, kemungkinan bukan file hasil Export")
             val imported = onParsed(String(bytes, Charsets.UTF_8))
-            toastLong("Import $what selesai (${imported.joinToString()}). Ketuk \"Simpan\" agar perubahan berlaku")
+            toastLong("Import $what berhasil (${imported.joinToString()}). Ketuk \"Simpan\" supaya perubahan dipakai")
         } catch (e: Exception) {
             // Pesan dari kode ini sendiri (IllegalArgumentException / "tidak bisa ...") sudah berbahasa Indonesia
             // dan dipakai sebagai alasan; exception sistem diganti alasan umum.
             val reason = e.message?.takeIf {
                 e is IllegalArgumentException || (e is IOException && it.startsWith("tidak bisa"))
-            } ?: "file tidak bisa dibaca"
-            val msg = "Import $what gagal: $reason. Pilih file hasil Export $what"
+            } ?: "isi file tidak bisa dibaca"
+            val msg = "Import $what gagal: $reason. Pilih file yang didapat dari Export $what"
             toastLong(msg)
             log(LogLevel.ERR, msg)
             log(LogLevel.DETAIL, Fmt.cause(e))
@@ -168,11 +168,11 @@ private class ModelSettingsDialog {
             val d = dupType(m)
             when {
                 norm(m).isEmpty() -> {
-                    toastLong("Nama model belum diisi. Contoh: SM-T225")
+                    toastLong("Nama model belum diisi. Ketik nama model HP target. Contoh: SM-T225")
                     false
                 }
                 d != null -> {
-                    toastLong("$m sudah ada di daftar $d. Hapus dulu dari daftar $d jika ingin memindahkannya")
+                    toastLong("Model $m sudah ada di daftar $d. Kalau ingin memindahkannya, hapus dulu dari daftar $d")
                     false
                 }
                 else -> {
@@ -195,7 +195,7 @@ private class ModelSettingsDialog {
         refreshApps()
         refreshPerms()
         applyButtonState(busy)
-        toastLong("Pengaturan model perangkat tersimpan. Ketuk \"Cek Status\" untuk memeriksa ulang")
+        toastLong("Pengaturan model perangkat tersimpan. Ketuk \"Cek Status\" supaya HP target dicek ulang dengan pengaturan baru")
         return true
     }
 }
@@ -353,15 +353,15 @@ private class VersionSettingsDialog {
             val ver = inVer.text?.toString()?.trim().orEmpty()
             when {
                 !isValidPackageName(pkg) -> {
-                    toastLong("Nama paket tidak valid. Contoh: com.contoh.app")
+                    toastLong("Nama paket aplikasi belum benar. Contoh: com.contoh.app")
                     false
                 }
                 ver.isEmpty() -> {
-                    toastLong("Versi wajib diisi. Masukkan versi aplikasi yang diharapkan")
+                    toastLong("Versi belum diisi. Ketik versi aplikasi yang seharusnya terpasang di HP target")
                     false
                 }
                 pkg in draftPkgs.getValue(current) -> {
-                    toastLong("Aplikasi ini sudah ada di daftar $current. Untuk mengubah versinya, edit dari daftar")
+                    toastLong("Aplikasi ini sudah ada di daftar $current. Kalau ingin mengubah versinya, ketuk ikon edit di daftar")
                     false
                 }
                 else -> {
@@ -387,7 +387,7 @@ private class VersionSettingsDialog {
         refreshApps()
         refreshPerms()
         applyButtonState(busy)
-        toastLong("Pengaturan aplikasi dan versi tersimpan. Ketuk \"Cek Status\" untuk memeriksa ulang")
+        toastLong("Pengaturan aplikasi dan versi tersimpan. Ketuk \"Cek Status\" supaya HP target dicek ulang dengan pengaturan baru")
         return true
     }
 }

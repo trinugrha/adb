@@ -96,7 +96,7 @@ internal fun AdbController.shell(
     if (!finished) {
         done.await(1, TimeUnit.SECONDS)
         if (!quiet && bos.size() == 0) {
-            logWarn("HP target belum menjawab setelah ${timeoutMs / 1000} dtk, dilanjutkan")
+            logWarn("HP target belum menjawab setelah ${timeoutMs / 1000} detik, proses tetap dilanjutkan")
         }
     }
     error.get()?.let { throw it }

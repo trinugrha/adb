@@ -38,7 +38,7 @@ internal fun AdbController.install(apks: List<ApkItem>): Boolean {
     lastInstall = null
     if (!ensureConnected()) return false
     if (apks.isEmpty()) {
-        logWarn("Belum ada APK. Pilih file APK terlebih dahulu")
+        logWarn("Belum ada file APK yang dipilih. Pilih file APK terlebih dahulu")
         return false
     }
     var ok = 0
@@ -46,7 +46,7 @@ internal fun AdbController.install(apks: List<ApkItem>): Boolean {
     apks.forEachIndexed { i, apk ->
         logStep("[${i + 1}/${apks.size}] ${apk.name} (${apk.sizeText})")
         if (!apk.file.exists()) {
-            logErr("Gagal: file tidak ditemukan di penyimpanan sementara. Pilih ulang file APK")
+            logErr("Gagal: file APK tidak ditemukan di penyimpanan sementara aplikasi. Pilih ulang file APK")
             failed += apk.name to "file APK tidak ditemukan"
             return@forEachIndexed
         }
@@ -72,7 +72,7 @@ internal fun AdbController.install(apks: List<ApkItem>): Boolean {
         }
         if (isSuccess(out)) {
             ok++
-            logOk("Terpasang · ${Fmt.duration(System.currentTimeMillis() - t0)}")
+            logOk("Berhasil dipasang · ${Fmt.duration(System.currentTimeMillis() - t0)}")
         } else {
             val reason = installFailureReason(out)
             // Ringkasan memakai alasan singkat; saran lengkap sudah tampil di baris ✗ di atas.
@@ -84,7 +84,7 @@ internal fun AdbController.install(apks: List<ApkItem>): Boolean {
     lastInstall = AdbController.InstallSummary(apks.size, ok, failed.toList())
     // Satu APK: hasilnya sudah jelas dari baris di atas dan baris penutup, tak perlu ringkasan.
     if (apks.size > 1) {
-        logSummary("Ringkasan: $ok berhasil, ${failed.size} gagal dari ${apks.size} APK")
+        logSummary("Ringkasan: $ok APK berhasil dipasang, ${failed.size} gagal (dari ${apks.size} APK)")
         failed.forEach { (name, reason) -> logErr("$name: $reason") }
     }
     return failed.isEmpty()
@@ -101,11 +101,11 @@ internal fun AdbController.installAndOwner(apks: List<ApkItem>, isHmdm: (ApkItem
     val hmdmNames = apks.filter(isHmdm).map { it.name }.toSet()
     if (lastInstall?.failed?.any { it.first in hmdmNames } == true) {
         ownerSkipped = true
-        logWarn("Langkah \"${RunTitle.SET_OWNER}\" dilewati karena APK HMDM gagal dipasang")
+        logWarn("Langkah \"${RunTitle.SET_OWNER}\" tidak dijalankan karena APK HMDM gagal dipasang")
         return false
     }
     // Walau APK lain gagal, tetap coba set device owner (HMDM terpasang atau sudah ada di HP target).
-    logStep("Lanjut: ${RunTitle.SET_OWNER}")
+    logStep("Dilanjutkan ke langkah: ${RunTitle.SET_OWNER}")
     val ownerOk = setDeviceOwner()
     return installOk && ownerOk
 }
@@ -166,7 +166,7 @@ private fun AdbController.installOne(file: File, idx: Int, count: Int, name: Str
                     lastCheck = now
                     if (isTargetReachable()) unreachable = 0 else {
                         unreachable++
-                        if (unreachable == 1) logWarn("HP target tidak menjawab di jaringan, memeriksa ulang…")
+                        if (unreachable == 1) logWarn("HP target tidak menjawab di jaringan, sedang dicek ulang…")
                     }
                 }
                 lost = unreachable >= REACH_FAILS_TO_LOST
@@ -175,7 +175,7 @@ private fun AdbController.installOne(file: File, idx: Int, count: Int, name: Str
             }
             if (lost) {
                 aborted.set(true)
-                logWarn("Koneksi ke HP target hilang saat pengiriman (terkirim ${Fmt.size(sent.get())} dari ${Fmt.size(total)})")
+                logWarn("Koneksi ke HP target hilang saat APK sedang dikirim (baru terkirim ${Fmt.size(sent.get())} dari ${Fmt.size(total)})")
                 abortSession("HP target tidak terjangkau di jaringan, kemungkinan Wi-Fi-nya mati atau terlalu jauh")
                 return LOST_ERROR
             }
@@ -248,13 +248,13 @@ private fun AdbController.logStall(sendingDone: Boolean, sent: Long, total: Long
     // Setelah APK terkirim penuh, "terkirim X dari X" tidak berguna; cukup sebut ukurannya.
     if (sendingDone) {
         logWarn(
-            "Pengiriman APK terhenti: HP target tidak menjawab selama ${STALL_REPLY_MS / 1000} detik " +
-                "setelah APK terkirim penuh (${Fmt.size(total)})"
+            "Pengiriman APK terhenti: HP target tidak membalas selama ${STALL_REPLY_MS / 1000} detik " +
+                "setelah APK selesai dikirim (${Fmt.size(total)})"
         )
     } else {
         logWarn(
-            "Pengiriman APK terhenti: tidak ada kemajuan selama ${STALL_SENDING_MS / 1000} detik " +
-                "(terkirim ${Fmt.size(sent)} dari ${Fmt.size(total)})"
+            "Pengiriman APK terhenti: tidak ada perkembangan selama ${STALL_SENDING_MS / 1000} detik " +
+                "(baru terkirim ${Fmt.size(sent)} dari ${Fmt.size(total)})"
         )
     }
     if (isViaUsb) logDetail("USB: ${usbBridge.stats()}")

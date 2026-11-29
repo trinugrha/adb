@@ -23,7 +23,7 @@ internal fun MainActivity.onApksPicked(uris: List<Uri>?) {
             else -> todo.add(uri to name)
         }
     }
-    if (skipped > 0) log(LogLevel.WARN, "$skipped file dilewati (bukan .apk atau duplikat)")
+    if (skipped > 0) log(LogLevel.WARN, "$skipped file tidak dimasukkan karena bukan file .apk atau sudah ada di daftar")
     if (todo.isEmpty()) return
     // Penyalinan file (bisa puluhan-ratusan MB) di thread latar. Tandai sibuk selama menyalin: tombol Pasang dan pilih
     // file mati, jadi daftar tidak dipakai saat APK lama sudah dihapus.
@@ -47,7 +47,7 @@ internal fun MainActivity.onApksPicked(uris: List<Uri>?) {
                 apks.clear()
                 apks.addAll(items)
                 if (failed > 1) {
-                    log(LogLevel.ERR, "Salin APK gagal: $failed dari ${todo.size} file. Pilih ulang file yang gagal")
+                    log(LogLevel.ERR, "Salin APK gagal: $failed dari ${todo.size} file tidak berhasil disalin. Pilih ulang file yang gagal")
                 }
                 busy = false
                 setBusy(false, if (items.isEmpty()) "Belum ada APK" else "${items.size} APK siap dipasang")

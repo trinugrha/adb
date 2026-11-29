@@ -61,14 +61,14 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
             mgr ?: AdbManager(appContext).also {
                 mgr = it
                 it.keyResetReason?.let { r ->
-                    logWarn("Kunci keamanan aplikasi dibuat ulang: $r. HP target yang sudah di-pair harus di-pair ulang")
+                    logWarn("Kunci keamanan aplikasi dibuat ulang ($r). Akibatnya, HP target yang sudah di-pair harus di-pair ulang")
                 }
             }
         }
 
     /** Panggil dari thread latar saat aplikasi dibuka agar kunci siap sebelum dipakai. */
     fun warmUp() {
-        try { manager } catch (e: Throwable) { logWarn("Kunci keamanan aplikasi belum siap"); logCause(e) }
+        try { manager } catch (e: Throwable) { logWarn("Kunci keamanan aplikasi belum siap. Tunggu sebentar, lalu coba lagi"); logCause(e) }
     }
 
     /** Dipakai agar probe dari thread pemantau tidak tumpang tindih dengan operasi di thread kerja. */
@@ -121,7 +121,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
                 forcedDown = true
                 connCache = false
                 setDrop("Wi-Fi di HP ini terputus")
-                logWarn("Wi-Fi terputus, koneksi ke HP target ditutup")
+                logWarn("Wi-Fi di HP ini terputus, jadi koneksi ke HP target ditutup")
                 mgr?.disconnect()
             } finally {
                 wifiLostChecking.set(false)
@@ -166,7 +166,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
 
     internal fun tryReconnect(): Boolean {
         val addr = lastAddr ?: return false
-        logWarn("Koneksi terputus, menyambung ulang ke ${sessionLabel ?: addr}…")
+        logWarn("Koneksi terputus, mencoba menyambung lagi ke ${sessionLabel ?: addr}…")
         // verbose = false: tanpa "> adb connect" dan "Percobaan ..." per percobaan, cukup satu hasil akhir.
         repeat(RECONNECT_ATTEMPTS) { i ->
             if (i > 0) Thread.sleep(RECONNECT_DELAY_MS)
@@ -289,7 +289,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
 
     /** Sesi dinyatakan mati (probe gagal berulang): tandai putus dan tutup soket di thread latar. */
     fun markDead() {
-        logWarn("HP target tidak menjawab berkali-kali, koneksi ditutup")
+        logWarn("HP target tidak menjawab beberapa kali berturut-turut, jadi koneksi ditutup")
         forcedDown = true
         connCache = false
         daemon { mgr?.disconnect() }
@@ -297,7 +297,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
 
     fun pair(addr: String, code: String): Boolean {
         if (addr.isEmpty() || code.isEmpty()) {
-            logWarn("Isi IP:Port pairing dan kode pairing terlebih dahulu")
+            logWarn("IP:Port pairing dan kode pairing belum diisi. Isi keduanya terlebih dahulu")
             return false
         }
         val (host, port) = AdbMessages.splitHostPort(addr) ?: run {
@@ -312,7 +312,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
                 logErr("${RunTitle.PAIR} gagal: HP target menolak pairing, kode atau port-nya kurang tepat. Cek lagi kode dan port di layar HP target")
                 false
             } else {
-                logOk("Pair berhasil: $addr")
+                logOk("Pair berhasil dengan $addr")
                 true
             }
         } catch (e: Throwable) {
@@ -324,7 +324,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
 
     /** Cari port connect HP target (layanan mDNS `_adb-tls-connect`) pada [host] yang sama. Null bila tidak ketemu. */
     fun findConnectAddr(host: String, timeoutMs: Long = 15_000): String? {
-        logStep("Mencari port untuk Connect di $host…")
+        logStep("Mencari nomor port untuk Connect di $host…")
         return AdbDiscovery.find(appContext, AdbDiscovery.TYPE_CONNECT, timeoutMs, AtomicBoolean(false)) { _, h, p ->
             h == host && reachable("$h:$p")
         }?.addr
@@ -345,11 +345,11 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
      */
     fun connect(addr: String, verbose: Boolean = true, label: String? = null): Boolean {
         if (addr.isEmpty()) {
-            logWarn("Isi IP:Port connect terlebih dahulu")
+            logWarn("IP:Port untuk Connect belum diisi. Isi keduanya terlebih dahulu")
             return false
         }
         val (host, port) = AdbMessages.splitHostPort(addr) ?: run {
-            logErr("${RunTitle.CONNECT} gagal: alamat $addr tidak valid. Gunakan format IP:Port")
+            logErr("${RunTitle.CONNECT} gagal: alamat $addr tidak valid. Tulis dengan format IP:Port")
             return false
         }
         // connect() di library langsung "sukses" bila masih ada koneksi lama (mis. ke IP/port lain),
@@ -402,7 +402,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
         lastConnectDetail = detail
         syncConnected()
         if (ok) {
-            logOk("Terhubung: ${label ?: addr}")
+            logOk("Berhasil tersambung ke ${label ?: addr}")
         } else if (verbose) {
             logErr("${RunTitle.CONNECT} gagal: $reason. $advice")
             if (detail.isNotEmpty()) logDetail(detail)
@@ -419,7 +419,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
             manager.disconnect()
             connCache = false
             if (viaUsb) { usbBridge.stop(); viaUsb = false }
-            logOk("Koneksi diputus")
+            logOk("Koneksi ke HP target sudah diputus")
             true
         } catch (e: Throwable) {
             logErr(

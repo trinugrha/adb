@@ -59,7 +59,7 @@ internal fun MainActivity.checkDeviceInfo(): Boolean {
         target.deviceModel = dm
         val detected = dm.second
         if (detected != null) {
-            runOnUiThread { log(LogLevel.OK, "Model perangkat: ${dm.first}, jenis $detected") }
+            runOnUiThread { log(LogLevel.OK, "Model HP target: ${dm.first} (jenis $detected)") }
             if (detected != deviceType) {
                 deviceType = detected
                 uiPrefs.edit().putString(PREF_DEVICE_TYPE, deviceType).apply()
@@ -68,7 +68,7 @@ internal fun MainActivity.checkDeviceInfo(): Boolean {
             runOnUiThread { log(LogLevel.WARN, AdbMessages.unknownModel(dm.first)) }
         }
     } else {
-        runOnUiThread { log(LogLevel.WARN, "Model perangkat tidak terbaca") }
+        runOnUiThread { log(LogLevel.WARN, "Model HP target tidak bisa dibaca") }
     }
     // Model tidak dikenal / tidak terbaca: jenis perangkat tidak bisa ditentukan, jadi perintah cek Status Instalasi
     // dan Status Izin tidak dijalankan sama sekali; kartu tetap "Belum diperiksa" (hasil lama dibuang).
@@ -302,9 +302,9 @@ internal fun MainActivity.setupLogButtons() {
         if (txtLog.length() > 0) {
             val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             cm.setPrimaryClip(ClipData.newPlainText("log", txtLog.text))
-            Toast.makeText(this, "Log sudah disalin", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Log berhasil disalin, tinggal ditempel di tempat lain", Toast.LENGTH_SHORT).show()
         } else {
-            Toast.makeText(this, "Belum ada isi log untuk disalin", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Log masih kosong, belum ada yang bisa disalin", Toast.LENGTH_SHORT).show()
         }
     }
     button(R.id.btnClearLog).setOnClickListener {

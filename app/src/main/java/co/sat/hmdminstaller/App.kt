@@ -56,7 +56,7 @@ class App : Application() {
                 previous?.uncaughtException(t, e)
             } else {
                 quietly {
-                    logListener?.invoke(LogLevel.WARN, "Kesalahan tak terduga di proses latar, aplikasi tetap berjalan")
+                    logListener?.invoke(LogLevel.WARN, "Terjadi kesalahan di proses latar, tetapi aplikasi tetap berjalan")
                     logListener?.invoke(LogLevel.DETAIL, "Thread ${t.name}: ${Fmt.cause(e)}")
                 }
             }

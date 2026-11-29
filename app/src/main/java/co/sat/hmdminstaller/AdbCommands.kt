@@ -16,7 +16,7 @@ fun AdbController.setDeviceOwner(): Boolean {
     logCmd("adb shell dpm set-device-owner $OWNER_COMPONENT")
     val out = shellOrError("dpm set-device-owner $OWNER_COMPONENT", doneWhen = DPM_DONE)
     if (isSuccess(out)) {
-        logOk("MDM Mode aktif: HMDM")
+        logOk("MDM Mode sudah aktif, HMDM menjadi pengelolanya")
         return true
     }
     val reason = AdbMessages.ownerFailureReason(out)
@@ -35,7 +35,7 @@ fun AdbController.clearKasperskyData(): Boolean {
         logRaw(out, AdbMessages.KASPERSKY_COMMAND_FAILED)
         return false
     }
-    logOk("Data aplikasi Kaspersky dihapus")
+    logOk("Data dan pengaturan aplikasi Kaspersky berhasil dihapus")
     return true
 }
 
@@ -59,7 +59,7 @@ fun AdbController.uninstallKaspersky(): Boolean {
         logRaw(out, reason)
         return false
     }
-    logOk("Aplikasi Kaspersky di-uninstall")
+    logOk("Aplikasi Kaspersky berhasil di-uninstall")
     return true
 }
 
@@ -77,7 +77,7 @@ fun AdbController.enableTcpip(): Boolean {
         return false
     }
     if (queryTcpipActive() == true) {
-        logOk("Mode nirkabel sudah aktif di HP target, tidak perlu diaktifkan lagi")
+        logOk("Mode nirkabel sudah aktif di HP target, jadi tidak perlu diaktifkan lagi")
         return true
     }
     logCmd("adb tcpip $TCPIP_PORT")
@@ -93,7 +93,7 @@ fun AdbController.enableTcpip(): Boolean {
         return false
     }
     // Tanpa output = adbd sudah restart dan menutup stream lebih dulu, tetap dianggap berhasil.
-    logOk("Mode nirkabel aktif di port $TCPIP_PORT. Koneksi USB akan terputus sendiri")
+    logOk("Mode nirkabel berhasil diaktifkan (port $TCPIP_PORT). Koneksi lewat kabel USB akan terputus sendiri, itu normal")
     logStep("Berikutnya: ${AdbMessages.nextAfterTcpip(TCPIP_PORT)}")
     closeSessionAfterTcpip()
     return true

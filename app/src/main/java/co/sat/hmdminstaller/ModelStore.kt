@@ -54,7 +54,7 @@ object ModelStore {
      */
     fun parseJson(text: String, types: List<String>): Map<String, List<String>> {
         val root = parseJsonObject(text)
-        val tObj = root.optJSONObject("types") ?: throw IllegalArgumentException("data \"types\" tidak ditemukan")
+        val tObj = root.optJSONObject("types") ?: throw IllegalArgumentException("isi file tidak sesuai, bukan hasil Export dari aplikasi ini")
         val res = LinkedHashMap<String, List<String>>()
         val seen = HashMap<String, String>()
         for (t in types) {
@@ -63,15 +63,15 @@ object ModelStore {
             for (i in 0 until arr.length()) {
                 val m = arr.optString(i, "").trim()
                 val n = m.uppercase().filter { it.isLetterOrDigit() }
-                if (n.isEmpty() || m.length > 40) throw IllegalArgumentException("nama model tidak valid di $t: $m")
+                if (n.isEmpty() || m.length > 40) throw IllegalArgumentException("nama model di daftar $t tidak valid ($m)")
                 val other = seen[n]
-                if (other != null && other != t) throw IllegalArgumentException("model $m ada di $other dan $t")
+                if (other != null && other != t) throw IllegalArgumentException("model $m tercatat di dua daftar sekaligus ($other dan $t)")
                 seen[n] = t
                 if (m !in list) list.add(m)
             }
             res[t] = list
         }
-        if (res.isEmpty()) throw IllegalArgumentException("tidak ada jenis perangkat yang dikenal")
+        if (res.isEmpty()) throw IllegalArgumentException("file tidak berisi jenis perangkat (POS / PDA / TABLET) yang dikenal")
         return res
     }
 }

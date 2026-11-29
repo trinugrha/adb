@@ -137,7 +137,7 @@ fun AdbController.checkRequiredPackages(type: String): Map<String, String?>? {
     logCmd("adb shell dumpsys package <paket> | grep versionName")
     val all = queryRequiredPackages(type)
     if (all == null) {
-        logErr("Baca versi aplikasi gagal: HP target tidak menjawab. Cek koneksi, lalu coba lagi")
+        logErr("Baca versi aplikasi gagal: HP target tidak menjawab. Pastikan koneksi masih tersambung, lalu coba lagi")
         return null
     }
     val pkgs = VersionStore.packages(type)
@@ -154,8 +154,8 @@ fun AdbController.checkRequiredPackages(type: String): Map<String, String?>? {
         logOk("Semua aplikasi terpasang dan versinya sesuai (${pkgs.size}/${pkgs.size})")
     } else {
         // Nama paket mentah tidak masuk baris WARN (bisa tampil di popup); rinciannya per aplikasi di baris DETAIL.
-        if (missing.isNotEmpty()) logWarn("Belum terpasang ${missing.size} dari ${pkgs.size} aplikasi")
-        if (wrong.isNotEmpty()) logWarn("Versi belum sesuai di ${wrong.size} aplikasi")
+        if (missing.isNotEmpty()) logWarn("${missing.size} dari ${pkgs.size} aplikasi belum terpasang")
+        if (wrong.isNotEmpty()) logWarn("${wrong.size} aplikasi terpasang dengan versi yang belum sesuai")
         val details = missing.map { "$it: belum terpasang" } + wrong.map { pkg ->
             val v = all[pkg]?.takeIf { it.isNotBlank() } ?: "tidak terbaca"
             "$pkg: terpasang $v, seharusnya ${expected[pkg]}"
@@ -219,13 +219,13 @@ fun AdbController.checkHmdmPermissions(): HmdmPermissions? {
     logCmd("adb shell appops get $HMDM_PACKAGE SYSTEM_ALERT_WINDOW")
     logCmd("adb shell appops get $HMDM_PACKAGE GET_USAGE_STATS")
     val r = queryHmdmPermissions() ?: run {
-        logErr("Baca izin gagal: HP target tidak menjawab. Cek koneksi, lalu coba lagi")
+        logErr("Baca izin gagal: HP target tidak menjawab. Pastikan koneksi masih tersambung, lalu coba lagi")
         return null
     }
     fun line(name: String, v: Boolean?) = when (v) {
-        true -> logOk("$name: aktif")
+        true -> logOk("$name: sudah aktif")
         false -> logWarn("$name: belum aktif")
-        null -> logWarn("$name: tidak terbaca")
+        null -> logWarn("$name: tidak bisa dibaca")
     }
     line("Admin perangkat", r.admin)
     line("Tampil di atas aplikasi lain", r.overlay)
@@ -255,17 +255,17 @@ fun AdbController.checkDeviceOwner(): OwnerState {
     logCmd("adb shell dpm list-owners")
     val st = queryDeviceOwner()
     when (st) {
-        is OwnerState.Hmdm -> logOk("MDM Mode aktif: HMDM")
-        is OwnerState.None -> logWarn("Belum ada MDM Mode di HP target")
+        is OwnerState.Hmdm -> logOk("MDM Mode sudah aktif, HMDM menjadi pengelolanya")
+        is OwnerState.None -> logWarn("MDM Mode belum aktif di HP target")
         is OwnerState.Other -> {
             // Nama paket mentah tidak masuk baris WARN (bisa tampil di popup); cukup sebagai baris DETAIL.
             logWarn(
                 "HP target sudah memakai MDM Mode dari aplikasi lain. " +
-                    "Lepas atau reset HP target sebelum mengaktifkan MDM Mode HMDM"
+                    "Untuk memakai MDM Mode HMDM, lepas dulu MDM Mode itu atau reset HP target ke pengaturan pabrik"
             )
-            logDetail("Device owner saat ini: ${st.pkg}")
+            logDetail("MDM Mode saat ini dipakai oleh: ${st.pkg}")
         }
-        is OwnerState.Unknown -> logErr("Baca MDM Mode gagal: HP target tidak menjawab. Cek koneksi, lalu coba lagi")
+        is OwnerState.Unknown -> logErr("Baca MDM Mode gagal: HP target tidak menjawab. Pastikan koneksi masih tersambung, lalu coba lagi")
     }
     return st
 }
