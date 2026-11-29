@@ -12,7 +12,7 @@ android {
         minSdk = 28
         targetSdk = 34
         versionCode = 5
-        versionName = "5.1"
+        versionName = "5.2"
     }
 
     // Kunci rilis dibaca dari environment (diisi GitHub Secrets di CI, atau diekspor manual di PC).
