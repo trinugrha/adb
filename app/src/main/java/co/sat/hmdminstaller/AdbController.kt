@@ -47,7 +47,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
         private const val WIFI_LOST_DELAY_MS = 2_000L
         const val HMDM_PACKAGE = "com.hmdm.launcher"
         /** Penyebab putus bila soket ditutup pihak lain. */
-        const val DROP_CLOSED = "koneksi ditutup oleh HP target atau jaringan"
+        const val DROP_CLOSED = "sambungan diputus oleh HP target atau jaringan Wi-Fi"
         /** Satu-satunya teks "belum terhubung", dipakai semua tempat agar tidak berbeda-beda. */
         const val MSG_NOT_CONNECTED = "Belum terhubung ke HP target. Hubungkan terlebih dahulu lewat ${AdbMessages.HOW_TO_CONNECT}"
     }
@@ -120,7 +120,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
                 if (viaUsb || !connCache) return@daemon
                 forcedDown = true
                 connCache = false
-                setDrop("Wi-Fi HP ini hilang")
+                setDrop("Wi-Fi di HP ini terputus")
                 logWarn("Wi-Fi terputus, koneksi ke HP target ditutup")
                 mgr?.disconnect()
             } finally {
@@ -172,14 +172,14 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
             if (i > 0) Thread.sleep(RECONNECT_DELAY_MS)
             // HP target hilang dari jaringan: gagal cepat, jangan menunggu timeout connect library yang lama.
             if (!isTargetReachable()) {
-                lastConnectReason = "HP target tidak terjangkau di jaringan (Wi-Fi HP target mati atau di luar jangkauan)"
+                lastConnectReason = "HP target tidak terjangkau di jaringan, kemungkinan Wi-Fi-nya mati atau terlalu jauh"
                 lastConnectDetail = "Koneksi TCP ke $addr gagal"
                 return@repeat
             }
             if (connect(addr, verbose = false, label = sessionLabel)) return true
         }
-        val hint = if (viaUsb) "Pastikan kabel USB masih terpasang dan USB debugging di HP target aktif"
-                   else "Pastikan Wireless debugging di HP target masih aktif dan satu jaringan Wi-Fi"
+        val hint = if (viaUsb) "Pastikan kabel USB masih tertancap dan USB debugging di HP target menyala"
+                   else "Pastikan Wireless debugging di HP target masih menyala dan kedua HP satu Wi-Fi"
         // Bentuk sama dengan "Connect gagal: alasan. saran".
         logErr("Sambung ulang gagal: $lastConnectReason. $hint")
         if (lastConnectDetail.isNotEmpty()) logDetail(lastConnectDetail)
@@ -260,7 +260,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
                     val out = readAll(s.openInputStream())
                     ok.set(out.contains("ok"))
                     if (!ok.get()) {
-                        why.set("HP target memberi jawaban tak terduga")
+                        why.set("HP target membalas dengan jawaban yang tidak dikenali")
                         whyDetail.set("Jawaban: \"${Fmt.clip(out.trim(), 40)}\"")
                     }
                 } else {
@@ -273,7 +273,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
         }.apply { isDaemon = true; start() }
         val finished = done.await(PROBE_TIMEOUT_S, TimeUnit.SECONDS)
         daemon { holder.get()?.close() }
-        if (!finished) { why.set("HP target tidak menjawab dalam $PROBE_TIMEOUT_S dtk"); whyDetail.set("") }
+        if (!finished) { why.set("HP target tidak menjawab dalam $PROBE_TIMEOUT_S detik"); whyDetail.set("") }
         val result = finished && ok.get()
         if (!result) setDrop(why.get().ifEmpty { "pemeriksaan koneksi gagal" }, whyDetail.get())
         return result
@@ -301,7 +301,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
             return false
         }
         val (host, port) = AdbMessages.splitHostPort(addr) ?: run {
-            logErr("${RunTitle.PAIR} gagal: alamat $addr tidak valid. Gunakan format IP:Port")
+            logErr("${RunTitle.PAIR} gagal: alamat $addr tidak valid. Tulis dengan format IP:Port")
             return false
         }
         logCmd("adb pair $addr ******")
@@ -309,14 +309,14 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
             // Ditampung sebagai Any? agar aman baik pair() mengembalikan Boolean maupun void.
             val result: Any? = manager.pair(host, port, code)
             if (result == false) {
-                logErr("${RunTitle.PAIR} gagal: ditolak HP target. Cek kode dan port pairing")
+                logErr("${RunTitle.PAIR} gagal: HP target menolak pairing, kode atau port-nya kurang tepat. Cek lagi kode dan port di layar HP target")
                 false
             } else {
                 logOk("Pair berhasil: $addr")
                 true
             }
         } catch (e: Throwable) {
-            logErr("${RunTitle.PAIR} gagal: proses pairing tidak selesai. Cek kode dan port pairing, lalu coba lagi")
+            logErr("${RunTitle.PAIR} gagal: proses pairing tidak selesai. Cek lagi IP, port, dan kode di layar HP target, lalu coba lagi")
             logCause(e)
             false
         }
@@ -331,7 +331,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
     }
 
     @Volatile private var lastConnectReason = ""
-    internal val connectReasonOrDefault: String get() = lastConnectReason.ifBlank { "tidak terhubung" }
+    internal val connectReasonOrDefault: String get() = lastConnectReason.ifBlank { "HP ini belum berhasil tersambung ke HP target" }
     /**
      * Rantai exception teknis dari percobaan connect terakhir; dicetak sebagai DETAIL oleh pemanggil yang menahan log
      * (USB, sambung ulang).
@@ -375,8 +375,8 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
                 if (host == "127.0.0.1" && port == usbBridge.localPort) usbBridge.armNextConnection()
                 val result: Any? = manager.connect(host, port)
                 if (result == false || !manager.isConnected) {
-                    reason = "tidak terhubung"
-                    advice = "Pastikan Wireless debugging aktif di HP target dan port connect benar"
+                    reason = "HP ini belum berhasil tersambung ke HP target"
+                    advice = "Pastikan Wireless debugging menyala di HP target dan nomor port-nya benar"
                 } else if (probe(addr)) {
                     // Terbukti: device menjawab perintah shell, bukan sekadar flag.
                     ok = true
@@ -385,14 +385,14 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
                     break
                 } else {
                     reason = "HP target tidak menjawab"
-                    advice = "Pastikan sudah di-pair, Wireless debugging aktif, dan port connect benar"
+                    advice = "Pastikan HP ini sudah di-pair, Wireless debugging menyala, dan nomor port-nya benar"
                     quietly { manager.disconnect() }
                 }
             } catch (e: Throwable) {
                 android.util.Log.e("AdbConnect", "connect $addr", e)
                 reason = AdbMessages.connectErrorReason(e)
-                advice = "Pastikan satu jaringan Wi-Fi dan Wireless debugging aktif. " +
-                    "Port connect berubah setiap Wireless debugging dinyalakan ulang, jadi cek port terbaru"
+                advice = "Pastikan kedua HP satu Wi-Fi dan Wireless debugging menyala. " +
+                    "Nomor port berubah setiap Wireless debugging dinyalakan ulang, jadi cek nomor port terbaru di HP target"
                 detail = generateSequence(e) { it.cause }.take(4)
                     .joinToString(" <- ") { Fmt.cause(it) }
                 quietly { manager.disconnect() }
@@ -423,8 +423,8 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
             true
         } catch (e: Throwable) {
             logErr(
-                "${RunTitle.DISCONNECT} gagal: koneksi tidak bisa diputus dengan benar. " +
-                    "Cabut kabel atau matikan Wireless debugging di HP target, lalu cek status koneksi"
+                "${RunTitle.DISCONNECT} gagal: koneksi tidak berhasil diputus. " +
+                    "Cabut kabel USB atau matikan Wireless debugging di HP target, lalu cek apakah masih tersambung"
             )
             logCause(e)
             false

@@ -47,12 +47,12 @@ fun AdbController.uninstallKaspersky(): Boolean {
     if (!isSuccess(out)) {
         val reason = when {
             out.contains("DELETE_FAILED_DEVICE_POLICY_MANAGER") ->
-                "Kaspersky masih aktif sebagai aplikasi admin perangkat. " +
-                    "Ulangi Langkah 2: Pengaturan › Keamanan › Aplikasi admin perangkat › Kaspersky › Nonaktifkan"
+                "Kaspersky masih menjadi aplikasi admin di HP target. " +
+                    "Ulangi Langkah 2: buka Pengaturan › Keamanan › Aplikasi admin perangkat › Kaspersky, lalu ketuk Nonaktifkan"
             out.contains("DELETE_FAILED_USER_RESTRICTED") || out.contains("OWNER_BLOCKED") ->
-                "diblokir kebijakan device owner atau profile owner. Lepas HP target dari konsol KES/MDM, lalu coba lagi"
+                "HP target sedang dikelola aplikasi lain (MDM atau KES), jadi uninstall diblokir. Lepaskan HP target dari konsol KES/MDM, lalu coba lagi"
             out.contains("Unknown package", ignoreCase = true) || out.contains("not installed", ignoreCase = true) ->
-                "Kaspersky sudah tidak terpasang"
+                "Aplikasi Kaspersky sudah tidak ada di HP target"
             else -> AdbMessages.KASPERSKY_COMMAND_FAILED
         }
         logErr("${RunTitle.UNINSTALL_KASPERSKY} gagal: $reason")
@@ -71,8 +71,8 @@ fun AdbController.enableTcpip(): Boolean {
     if (!ensureConnected()) return false
     if (!viaUsb) {
         logErr(
-            "${RunTitle.ENABLE_TCPIP} gagal: perintah ini hanya untuk koneksi USB. " +
-                "Gunakan tab \"USB\", lalu ketuk \"Pilih Perangkat\""
+            "${RunTitle.ENABLE_TCPIP} gagal: mode nirkabel hanya bisa diaktifkan lewat kabel USB. " +
+                "Sambungkan dulu lewat tab \"USB\" (ketuk \"Pilih Perangkat\")"
         )
         return false
     }
@@ -87,7 +87,7 @@ fun AdbController.enableTcpip(): Boolean {
     val failed = out.contains("error", ignoreCase = true) || out.contains("failed", ignoreCase = true)
     val restarted = out.contains("restarting", ignoreCase = true)
     if (failed || (!restarted && out.isNotBlank())) {
-        val reason = "HP target menolak perintah mode nirkabel. Cek kabel USB, lalu coba lagi"
+        val reason = "HP target menolak perintah mode nirkabel. Pastikan kabel USB tertancap kuat, lalu coba lagi"
         logErr("${RunTitle.ENABLE_TCPIP} gagal: $reason")
         logRaw(out, reason)
         return false

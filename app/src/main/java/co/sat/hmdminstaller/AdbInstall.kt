@@ -47,7 +47,7 @@ internal fun AdbController.install(apks: List<ApkItem>): Boolean {
         logStep("[${i + 1}/${apks.size}] ${apk.name} (${apk.sizeText})")
         if (!apk.file.exists()) {
             logErr("Gagal: file tidak ditemukan di penyimpanan sementara. Pilih ulang file APK")
-            failed += apk.name to "file tidak ditemukan"
+            failed += apk.name to "file APK tidak ditemukan"
             return@forEachIndexed
         }
         if (!libConnected && !tryReconnect()) {
@@ -176,7 +176,7 @@ private fun AdbController.installOne(file: File, idx: Int, count: Int, name: Str
             if (lost) {
                 aborted.set(true)
                 logWarn("Koneksi ke HP target hilang saat pengiriman (terkirim ${Fmt.size(sent.get())} dari ${Fmt.size(total)})")
-                abortSession("HP target tidak terjangkau di jaringan (Wi-Fi HP target mati atau di luar jangkauan)")
+                abortSession("HP target tidak terjangkau di jaringan, kemungkinan Wi-Fi-nya mati atau terlalu jauh")
                 return LOST_ERROR
             }
             if (idle > limit) {

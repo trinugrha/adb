@@ -108,7 +108,7 @@ internal fun MainActivity.applyLiveState(alive: Boolean, polledWhileBusy: Boolea
             "Koneksi Terputus",
             "Koneksi ke $addr terputus$cause." +
                 reasonBullet +
-                "\n\nLangkah berikutnya: untuk menyambung lagi, gunakan ${AdbMessages.HOW_TO_CONNECT}." +
+                "\n\nLangkah berikutnya: bila ingin menyambung lagi, gunakan ${AdbMessages.HOW_TO_CONNECT}." +
                 "\n\n${AdbMessages.SEE_LOG}"
         )
         showUsbDevice(null)

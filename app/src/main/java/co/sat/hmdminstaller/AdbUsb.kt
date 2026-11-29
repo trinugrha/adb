@@ -43,7 +43,7 @@ fun AdbController.connectUsb(t: UsbAdbBridge.Target): String? {
         val pumpErr = usbBridge.lastPumpError
         usbBridge.stop()
         viaUsb = false
-        logErr("${RunTitle.CONNECT_USB} gagal: $connectReasonOrDefault. Pastikan USB debugging menyala dan pertanyaan izin di layar HP target sudah disetujui")
+        logErr("${RunTitle.CONNECT_USB} gagal: $connectReasonOrDefault. Pastikan USB debugging menyala, lalu jawab OK pada pertanyaan izin yang muncul di layar HP target")
         // Penyebab teknis selalu di bawah baris ✗.
         if (lastConnectDetail.isNotEmpty()) logDetail(lastConnectDetail)
         if (pumpErr.isNotEmpty()) logDetail("Jembatan USB: $pumpErr")

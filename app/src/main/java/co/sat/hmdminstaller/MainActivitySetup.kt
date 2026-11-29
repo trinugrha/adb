@@ -204,7 +204,7 @@ internal fun MainActivity.connectUsb() {
         log(
             LogLevel.ERR,
             "${RunTitle.CONNECT_USB} gagal: ${AdbMessages.NO_USB_TARGET}. " +
-                "Colok lewat kabel OTG, aktifkan USB debugging di Opsi Developer HP target, dan pilih mode USB \"Transfer file\""
+                "Colok HP target lewat kabel OTG, nyalakan USB debugging di Opsi Developer, dan pilih mode USB \"Transfer file\""
         )
         logEnd(RunTitle.CONNECT_USB, false, t0)
         showConnProblem(
@@ -263,7 +263,7 @@ internal fun MainActivity.setupActionButtons() {
         showConfirm(
             "Hapus Data Aplikasi Kaspersky?",
             "Semua data dan pengaturan aplikasi Kaspersky di HP target akan dihapus.\n\n" +
-                "Langkah berikutnya: matikan Aplikasi Admin Kaspersky lewat pengaturan HP target (Langkah 2).",
+                "Langkah berikutnya: matikan dulu Aplikasi Admin Kaspersky lewat pengaturan di HP target (Langkah 2).",
             "Hapus"
         ) {
             runSkippingInfo(RunTitle.CLEAR_KASPERSKY) { adb.clearKasperskyData() }
@@ -273,7 +273,7 @@ internal fun MainActivity.setupActionButtons() {
         showConfirm(
             "Uninstall Aplikasi Kaspersky?",
             "Aplikasi Kaspersky akan di-uninstall dari HP target.\n\n" +
-                "Perhatian: pastikan Langkah 2 (mematikan Aplikasi Admin Kaspersky) sudah dilakukan. Jika belum, HP target akan menolak uninstall.",
+                "Perhatian: pastikan Langkah 2 (mematikan Aplikasi Admin Kaspersky) sudah dilakukan. Kalau belum, HP target akan menolak uninstall.",
             "Uninstall"
         ) {
             runSkippingInfo(RunTitle.UNINSTALL_KASPERSKY) { adb.uninstallKaspersky() }

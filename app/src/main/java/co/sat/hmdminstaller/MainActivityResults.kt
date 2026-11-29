@@ -60,8 +60,8 @@ internal fun MainActivity.refreshTargetState(skipInfo: Boolean) {
 
 /** Catatan nasib langkah "Aktifkan MDM Mode" di popup gagal "Pasang Aplikasi + Aktifkan MDM Mode". */
 private fun ownerNote(skipped: Boolean): String =
-    if (skipped) "Catatan: langkah \"Aktifkan MDM Mode\" dilewati karena APK HMDM gagal dipasang."
-    else "Catatan: langkah \"Aktifkan MDM Mode\" tetap dijalankan; hasilnya ada di log."
+    if (skipped) "Catatan: langkah \"Aktifkan MDM Mode\" tidak dijalankan karena APK HMDM gagal dipasang."
+    else "Catatan: langkah \"Aktifkan MDM Mode\" tetap dijalankan walaupun ada APK yang gagal. Hasilnya bisa dilihat di panel Log."
 
 /** Popup hasil proses [title] di UI thread: ringkasan APK gagal, daftar penyebab + saran, atau pesan berhasil. */
 internal fun MainActivity.showRunResult(title: String, ok: Boolean) {
@@ -69,13 +69,13 @@ internal fun MainActivity.showRunResult(title: String, ok: Boolean) {
     val isInstall = RunTitle.isInstall(title)
     if (!ok && isInstall && inst != null && inst.total > 1 && inst.failed.isNotEmpty()) {
         val shown = inst.failed.take(8).joinToString("\n") { (name, why) -> "• $name: ${plainReason(why)}" }
-        val more = if (inst.failed.size > 8) "\n• dan ${inst.failed.size - 8} APK lainnya" else ""
+        val more = if (inst.failed.size > 8) "\n• dan ${inst.failed.size - 8} APK lain yang juga gagal" else ""
         showConnProblem(
             if (inst.ok == 0) "Semua APK Gagal Dipasang" else "${inst.failed.size} APK Gagal Dipasang",
             "${inst.ok} dari ${inst.total} APK berhasil dipasang, ${inst.failed.size} gagal.\n\n" +
                 "Penyebab:\n$shown$more\n\n" +
-                "Langkah berikutnya: atasi penyebabnya, lalu pasang ulang APK yang gagal." +
-                (if (inst.ok > 0) " APK yang sudah berhasil tidak perlu dipasang ulang." else "") +
+                "Langkah berikutnya: perbaiki masalah di atas, lalu pasang ulang hanya APK yang gagal." +
+                (if (inst.ok > 0) " APK yang sudah berhasil tidak perlu dipasang lagi." else "") +
                 (if (title == RunTitle.INSTALL_AND_OWNER) "\n\n" + ownerNote(adb.ownerSkipped) else "") +
                 "\n\n${AdbMessages.SEE_LOG}"
         )
@@ -93,7 +93,7 @@ internal fun MainActivity.showRunResult(title: String, ok: Boolean) {
         val advice = errs.lastOrNull { it.second != null }?.second
         val msg = buildString {
             if (reasons.isNotEmpty()) append("Penyebab:\n").append(reasons)
-            else append("Proses gagal, tetapi penyebabnya tidak tercatat.")
+            else append("Proses gagal, tetapi penyebabnya belum diketahui.")
             if (advice != null) append("\n\nLangkah berikutnya: ").append(advice.trimEnd('.')).append('.')
             if (hint.isNotEmpty()) append("\n\n").append(hint)
             if (title == RunTitle.INSTALL_AND_OWNER && adb.ownerSkipped) append("\n\n").append(ownerNote(true))
