@@ -43,7 +43,7 @@
     <string name="owner_status_label">STATUS MDM MODE</string>
     <string name="owner_unchecked">Belum diperiksa</string>
     <string name="cd_recheck_status">Cek ulang status</string>
-    <string name="owner_warning"><b>Penting:</b> hapus dulu semua akun (Google dan lainnya) dari HP target. Setelah MDM Mode aktif, hanya reset ke pengaturan pabrik yang bisa mematikannya.</string>
+    <string name="owner_warning"><b>Perhatian:</b> hapus dulu semua akun (Google dan lainnya) dari HP target. Setelah MDM Mode aktif, hanya reset ke pengaturan pabrik yang bisa mematikannya.</string>
     <string name="action_owner">Aktifkan MDM Mode</string>
 
     <!-- Proses otomatis -->
