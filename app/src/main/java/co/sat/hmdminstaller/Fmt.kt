@@ -21,9 +21,9 @@ object Fmt {
     /** Selalu dalam MB, satu desimal: 12.3 MB */
     fun mb(bytes: Long): String = String.format(Locale.US, "%.1f MB", bytes / 1_048_576.0)
 
-    /** 850 ms / 4.2 detik */
+    /** 850 ms / 4.2 dtk */
     fun duration(ms: Long): String =
-        if (ms < 1000) "$ms ms" else String.format(Locale.US, "%.1f detik", ms / 1000.0)
+        if (ms < 1000) "$ms ms" else String.format(Locale.US, "%.1f dtk", ms / 1000.0)
 
     /** 05:09 atau 1:02:03 (jam hanya bila sudah sejam). Untuk timer sesi dan lama koneksi. */
     fun hms(totalSec: Long): String {

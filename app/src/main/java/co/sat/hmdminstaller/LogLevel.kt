@@ -9,11 +9,11 @@ package co.sat.hmdminstaller
  * ── Pasang Aplikasi · 14:02:11
  * [1/2] hmdm-launcher.apk (12.3 MB)
  * > adb install -r hmdm-launcher.apk
- * ✓ Terpasang · 4.2 dtk
+ * ✓ Berhasil dipasang · 4.2 dtk
  * [2/2] agent.apk (3.1 MB)
  * > adb install -r agent.apk
  * ✗ Gagal: versi lebih rendah dari yang terpasang (INSTALL_FAILED_VERSION_DOWNGRADE)
- * Ringkasan: 1 berhasil, 1 gagal dari 2 APK
+ * Ringkasan: 1 APK berhasil dipasang, 1 gagal (dari 2 APK)
  * ✗ agent.apk: versi lebih rendah dari yang terpasang
  * ✗ Gagal: Pasang Aplikasi · 6.0 dtk
  * ```
@@ -46,7 +46,7 @@ package co.sat.hmdminstaller
  *   tidak di dalam kurung.
  * - Petunjuk langkah berikutnya setelah proses berhasil (bukan output mentah) memakai STEP diawali "Berikutnya:", bukan
  *   DETAIL.
- * - Pemisah "·" hanya untuk durasi, jam, dan label perangkat (mis. "Terpasang · 4.2 dtk", "USB · Pixel 6"); antar
+ * - Pemisah "·" hanya untuk durasi, jam, dan label perangkat (mis. "Berhasil dipasang · 4.2 dtk", "USB · Pixel 6"); antar
  *   klausa biasa pakai koma.
  * - Gagal connect yang dicetak pemanggil (USB, sambung ulang) tetap diikuti baris DETAIL penyebab teknis, sama seperti
  *   connect biasa.
@@ -73,7 +73,7 @@ package co.sat.hmdminstaller
  * - Popup hasil: ikon dan warna ditentukan parameter `ok` di `showConnProblem`, bukan dari teks judul. Judul popup
  *   hasil juga berhuruf kapital di tiap kata: "<Proses> Gagal" / "<Proses> Berhasil" (mis. "Connect USB Gagal",
  *   "Koneksi Terputus").
- * - Mode TCP/IP disebut "mode nirkabel (TCP/IP)" di log dan popup, sama dengan kartu di layar; tanda "->" tidak dipakai
+ * - Mode TCP/IP disebut "mode nirkabel" di log dan popup, sama dengan kartu di layar; tanda "->" tidak dipakai
  *   di pesan log.
  * - HP yang menjalankan aplikasi ini disebut "HP ini" (bukan "HP teknisi" atau "perangkat ini"), pasangan dari "HP
  *   target".
@@ -141,7 +141,7 @@ package co.sat.hmdminstaller
  * - Konstanta petunjuk langkah ([AdbMessages.NEXT_AFTER_CONNECT], [AdbMessages.NEXT_AFTER_PAIR],
  *   [AdbMessages.CONNECT_MANUALLY]) berupa frasa tanpa awalan; pemanggil menambahkan "Berikutnya:" di log atau "Langkah
  *   berikutnya:" di popup.
- * - Status berhasil MDM Mode di log selalu "MDM Mode aktif: HMDM" (cek manual maupun setelah Aktifkan MDM Mode).
+ * - Status berhasil MDM Mode di log selalu "MDM Mode sudah aktif, HMDM menjadi pengelolanya" (cek manual maupun setelah Aktifkan MDM Mode).
  * - Alasan "tidak ada HP target di port USB" satu sumber di [AdbMessages.NO_USB_TARGET]; log memakainya apa adanya,
  *   popup dengan huruf pertama kapital.
  * - Daftar "Periksa" untuk "Pasang Aplikasi + Aktifkan MDM Mode" mengikuti langkah yang gagal: daftar Pasang Aplikasi

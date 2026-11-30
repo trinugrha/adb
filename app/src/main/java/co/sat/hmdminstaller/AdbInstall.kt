@@ -105,7 +105,7 @@ internal fun AdbController.installAndOwner(apks: List<ApkItem>, isHmdm: (ApkItem
         return false
     }
     // Walau APK lain gagal, tetap coba set device owner (HMDM terpasang atau sudah ada di HP target).
-    logStep("Dilanjutkan ke langkah: ${RunTitle.SET_OWNER}")
+    logStep("Lanjut: ${RunTitle.SET_OWNER}")
     val ownerOk = setDeviceOwner()
     return installOk && ownerOk
 }
@@ -248,12 +248,12 @@ private fun AdbController.logStall(sendingDone: Boolean, sent: Long, total: Long
     // Setelah APK terkirim penuh, "terkirim X dari X" tidak berguna; cukup sebut ukurannya.
     if (sendingDone) {
         logWarn(
-            "Pengiriman APK terhenti: HP target tidak membalas selama ${STALL_REPLY_MS / 1000} detik " +
+            "Pengiriman APK terhenti: HP target tidak membalas selama ${STALL_REPLY_MS / 1000} dtk " +
                 "setelah APK selesai dikirim (${Fmt.size(total)})"
         )
     } else {
         logWarn(
-            "Pengiriman APK terhenti: tidak ada perkembangan selama ${STALL_SENDING_MS / 1000} detik " +
+            "Pengiriman APK terhenti: tidak ada perkembangan selama ${STALL_SENDING_MS / 1000} dtk " +
                 "(baru terkirim ${Fmt.size(sent)} dari ${Fmt.size(total)})"
         )
     }

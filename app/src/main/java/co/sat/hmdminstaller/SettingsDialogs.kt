@@ -2,7 +2,6 @@ package co.sat.hmdminstaller
 
 import android.net.Uri
 import android.view.View
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Toast
@@ -26,7 +25,7 @@ private fun MainActivity.pickExport(what: String, fileName: String, buildJson: (
     onExportPicked = { uri ->
         try {
             writeText(uri, buildJson())
-            toastLong("Export $what berhasil. File disimpan di lokasi yang kamu pilih")
+            toastLong("Export $what berhasil. File disimpan di lokasi yang dipilih")
         } catch (e: Exception) {
             val msg = "Export $what gagal: file tidak bisa disimpan di lokasi itu. Pilih lokasi lain, lalu coba lagi"
             toastLong(msg)
@@ -44,7 +43,7 @@ private fun MainActivity.pickExport(what: String, fileName: String, buildJson: (
 private fun MainActivity.pickImport(what: String, onParsed: (String) -> Set<String>) {
     onImportPicked = { uri ->
         try {
-            val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
+            val bytes = contentResolver.openInputStream(uri)?.use { readLimited(it, MAX_IMPORT_BYTES + 1) }
                 ?: throw IOException("tidak bisa membuka file itu")
             if (bytes.size > MAX_IMPORT_BYTES) throw IllegalArgumentException("file terlalu besar, kemungkinan bukan file hasil Export")
             val imported = onParsed(String(bytes, Charsets.UTF_8))
@@ -62,6 +61,18 @@ private fun MainActivity.pickImport(what: String, onParsed: (String) -> Set<Stri
         }
     }
     importVersionsLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
+}
+
+/** Baca paling banyak [max] byte, supaya file yang terlalu besar tidak dimuat utuh ke memori. */
+private fun readLimited(input: java.io.InputStream, max: Int): ByteArray {
+    val out = java.io.ByteArrayOutputStream()
+    val buf = ByteArray(8192)
+    while (out.size() < max) {
+        val n = input.read(buf, 0, minOf(buf.size, max - out.size()))
+        if (n < 0) break
+        out.write(buf, 0, n)
+    }
+    return out.toByteArray()
 }
 
 private fun MainActivity.writeText(uri: Uri, text: String) {
@@ -195,7 +206,7 @@ private class ModelSettingsDialog {
         refreshApps()
         refreshPerms()
         applyButtonState(busy)
-        toastLong("Pengaturan model tersimpan. Ketuk \"Cek Status\" untuk mengecek ulang HP target")
+        toastLong("Pengaturan Model Perangkat disimpan. Ketuk \"Cek Status\" untuk mengecek ulang")
         return true
     }
 }
@@ -216,7 +227,6 @@ private class VersionSettingsDialog {
     // Draf per jenis: daftar paket (berurutan) dan versinya, awalnya dari nilai yang berlaku sekarang.
     private val draftPkgs = LinkedHashMap<String, MutableList<String>>()
     private val draftVers = LinkedHashMap<String, MutableMap<String, String>>()
-    private val fields = LinkedHashMap<String, EditText>()
     private var current = types.first()
     private lateinit var ui: SettingsUi
     private lateinit var scroll: ScrollView
@@ -239,20 +249,13 @@ private class VersionSettingsDialog {
 
             // Pilihan jenis perangkat: tombol segmen (POS / TABLET / PDA).
             val segment = ui.typeSegment(types, { current }) { t ->
-                commitFields()
                 current = t
                 buildFields()
             }
             btnAdd.setOnClickListener { showAddDialog() }
             btnExport.setOnClickListener {
-                // Ekspor data yang sudah tersimpan (perubahan di dialog yang belum disimpan tidak ikut).
-                pickExport("versi aplikasi", "versi-aplikasi.json") {
-                    VersionStore.toJson(
-                        types,
-                        types.associateWith { VersionStore.packages(it) },
-                        types.associateWith { VersionStore.expected(it) }
-                    )
-                }
+                // Ekspor daftar yang sedang tampil di dialog (termasuk perubahan yang belum disimpan), sama seperti Model.
+                pickExport("versi aplikasi", "versi-aplikasi.json") { VersionStore.toJson(types, draftPkgs, draftVers) }
             }
             btnImport.setOnClickListener {
                 pickImport("versi aplikasi") { text ->
@@ -279,30 +282,14 @@ private class VersionSettingsDialog {
         }
     }
 
-    /** Salin isi kolom versi ke draf jenis yang sedang tampil. */
-    private fun commitFields() {
-        val d = draftVers.getValue(current)
-        for ((pkg, et) in fields) {
-            val v = et.text?.toString()?.trim().orEmpty()
-            if (v.isNotEmpty()) d[pkg] = v else d.remove(pkg)
-        }
-    }
-
     private fun MainActivity.buildFields() {
         list.removeAllViews()
-        fields.clear()
         val pkgs = draftPkgs.getValue(current)
         val vers = draftVers.getValue(current)
         list.addView(ui.sectionLabel("DAFTAR APLIKASI · ${pkgs.size}"), ui.lpTop(R.dimen.section_gap))
         for (pkg in pkgs.toList()) {
-            // EditText hanya penampung nilai versi (tidak ditampilkan); versi tampil sebagai lencana.
-            val et = ui.field("tanpa cek versi", vers[pkg].orEmpty()).apply {
-                isFocusable = false
-                isCursorVisible = false
-            }
             val edit = ui.iconButton(R.drawable.ic_edit, ui.cEdit, "Edit versi $pkg") { showEditVersionDialog(pkg) }
             val del = ui.iconButton(R.drawable.ic_delete, ui.cDanger, "Hapus $pkg") {
-                commitFields()
                 draftPkgs.getValue(current).remove(pkg)
                 draftVers.getValue(current).remove(pkg)
                 buildFields()
@@ -310,12 +297,10 @@ private class VersionSettingsDialog {
             val verText = vers[pkg].orEmpty()
             val badge = if (verText.isEmpty()) "tanpa cek versi" else "v$verText"
             list.addView(ui.itemCard(pkg, badge, verText.isEmpty(), edit, del), ui.lpTop(R.dimen.card_gap))
-            fields[pkg] = et
         }
     }
 
     private fun MainActivity.showEditVersionDialog(pkg: String) {
-        commitFields()
         val inVer = ui.field("kosong = tanpa cek versi", draftVers.getValue(current)[pkg].orEmpty())
         val form = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -365,7 +350,6 @@ private class VersionSettingsDialog {
                     false
                 }
                 else -> {
-                    commitFields()
                     draftPkgs.getValue(current).add(pkg)
                     draftVers.getValue(current)[pkg] = ver
                     buildFields()
@@ -378,7 +362,6 @@ private class VersionSettingsDialog {
 
     /** Tulis draf ke penyimpanan dan buang hasil cek lama. Selalu true (popup ditutup). */
     private fun MainActivity.save(): Boolean {
-        commitFields()
         for (t in types) VersionStore.save(t, draftPkgs.getValue(t), draftVers.getValue(t))
         // Hasil cek lama dibuat tidak berlaku karena daftar/versi berubah; status, model perangkat, dan izin kembali
         // "Belum diperiksa".
@@ -387,7 +370,7 @@ private class VersionSettingsDialog {
         refreshApps()
         refreshPerms()
         applyButtonState(busy)
-        toastLong("Pengaturan aplikasi dan versi tersimpan. Ketuk \"Cek Status\" untuk mengecek ulang HP target")
+        toastLong("Pengaturan Aplikasi dan Versi disimpan. Ketuk \"Cek Status\" untuk mengecek ulang")
         return true
     }
 }

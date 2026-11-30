@@ -140,7 +140,7 @@ object AdbMessages {
 
     /** Alasan Pair dengan QR habis waktu. Satu sumber untuk baris ✗ di log dan isi popup. */
     fun qrPairTimeout(seconds: Long) =
-        "HP target belum memindai QR dalam $seconds detik, atau HP ini tidak bisa menemukan HP target di Wi-Fi"
+        "HP target belum memindai QR dalam $seconds dtk, atau HP ini tidak bisa menemukan HP target di Wi-Fi"
 
     /** Petunjuk setelah mode nirkabel (TCP/IP) aktif. Tanpa Pair: port tetap 5555, cukup Connect. Satu sumber untuk log dan popup. */
     fun nextAfterTcpip(port: Int) =

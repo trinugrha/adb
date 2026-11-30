@@ -75,8 +75,10 @@ internal fun MainActivity.showQrPairing() {
             return@execute
         }
         runOnUiThread {
+            // Dibaca sebelum dismiss: menutup popup sendiri juga memasang cancel.
+            val cancelled = cancel.get()
             dialog?.dismiss()
-            if (busy) return@runOnUiThread
+            if (busy || cancelled) return@runOnUiThread
             edtPairIp.setText(found.host)
             edtPairPort.setText(found.port.toString())
             edtPairCode.setText(session.password)

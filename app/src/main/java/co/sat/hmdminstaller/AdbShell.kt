@@ -92,11 +92,12 @@ internal fun AdbController.shell(
     val finished = done.await(timeoutMs, TimeUnit.MILLISECONDS)
     lastShellTimedOut = !finished
     if (!finished) abandoned.set(true)
-    quietly { stream.get()?.close() }
+    // close() bisa tertahan di soket mati, jadi dijalankan di thread terpisah (sama seperti probe dan installOne).
+    daemon { stream.get()?.close() }
     if (!finished) {
         done.await(1, TimeUnit.SECONDS)
         if (!quiet && bos.size() == 0) {
-            logWarn("HP target belum menjawab setelah ${timeoutMs / 1000} detik, proses tetap dilanjutkan")
+            logWarn("HP target belum menjawab setelah ${timeoutMs / 1000} dtk, proses tetap dilanjutkan")
         }
     }
     error.get()?.let { throw it }

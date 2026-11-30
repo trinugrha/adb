@@ -152,8 +152,8 @@ object RunMessages {
             RunTitle.INSTALL -> "$installed di HP target."
             RunTitle.SET_OWNER -> "MDM Mode sudah aktif di HP target, dan HMDM menjadi pengelolanya."
             RunTitle.INSTALL_AND_OWNER -> "$installed, dan MDM Mode sudah aktif di HP target dengan HMDM sebagai pengelolanya."
-            RunTitle.CLEAR_KASPERSKY -> "Data dan pengaturan aplikasi Kaspersky sudah dihapus dari HP target."
-            RunTitle.UNINSTALL_KASPERSKY -> "Aplikasi Kaspersky sudah di-uninstall dari HP target."
+            RunTitle.CLEAR_KASPERSKY -> "Data dan pengaturan aplikasi Kaspersky berhasil dihapus dari HP target."
+            RunTitle.UNINSTALL_KASPERSKY -> "Aplikasi Kaspersky berhasil di-uninstall dari HP target."
             // Sesi USB masih tersambung (connNow ada) = mode nirkabel sudah aktif sebelumnya dan tidak diubah; sama dengan
             // baris ✓ di log ("sudah aktif ... tidak perlu diubah lagi"). Setelah diaktifkan, sesi USB putus (connNow null).
             RunTitle.ENABLE_TCPIP -> {

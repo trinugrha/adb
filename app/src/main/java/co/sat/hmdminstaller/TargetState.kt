@@ -7,7 +7,7 @@ package co.sat.hmdminstaller
  */
 class TargetState {
     @Volatile var connectedAddr: String? = null
-    var connectedSince = 0L
+    @Volatile var connectedSince = 0L
     @Volatile var ownerState: OwnerState = OwnerState.Unknown
     /** Apakah com.kaspersky.kes terpasang di HP target: null = belum diketahui (tombol Kaspersky mati). */
     @Volatile var kasperskyInstalled: Boolean? = null
@@ -42,6 +42,7 @@ class TargetState {
         hmdmInstalled = null
         tcpipActive = null
         appsInstalled = null
+        appsType = null
         hmdmPerms = null
         permType = null
         deviceModel = null

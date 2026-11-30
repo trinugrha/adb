@@ -33,6 +33,7 @@ internal fun MainActivity.onApksPicked(uris: List<Uri>?) {
     io.execute {
         val items = mutableListOf<ApkItem>()
         var failed = 0
+        var unreadable = 0
         try {
             // Hapus file APK lama dari cache dulu (sebelum menyalin, agar nama yang sama tidak ikut terhapus).
             old.filter { !it.builtIn }.forEach { it.file.delete() }
@@ -41,13 +42,20 @@ internal fun MainActivity.onApksPicked(uris: List<Uri>?) {
                 if (item == null) failed++ else items.add(item)
             }
             // Baca nama paket tiap APK di thread latar, supaya UI thread tidak perlu mem-parsing file besar.
-            items.forEach { apkPackage(it) }
+            unreadable = items.count { apkPackage(it).isEmpty() }
         } finally {
             runOnUiThread {
                 apks.clear()
                 apks.addAll(items)
                 if (failed > 1) {
                     log(LogLevel.ERR, "Salin APK gagal: $failed dari ${todo.size} file tidak berhasil disalin. Pilih ulang file yang gagal")
+                }
+                if (unreadable > 0) {
+                    log(
+                        LogLevel.WARN,
+                        "$unreadable file APK tidak bisa dibaca nama paketnya, jadi mungkin rusak atau tidak lengkap. " +
+                            "Pilih ulang file APK, karena \"Pasang Aplikasi + Aktifkan MDM Mode\" butuh APK HMDM yang terbaca"
+                    )
                 }
                 busy = false
                 setBusy(false, if (items.isEmpty()) "Belum ada file APK yang dipilih" else "${items.size} APK siap dipasang")

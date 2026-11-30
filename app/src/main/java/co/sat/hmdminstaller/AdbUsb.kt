@@ -11,7 +11,7 @@ fun AdbController.listUsbTargets(): List<UsbAdbBridge.Target> =
 /** Setara `adb connect` lewat kabel USB ke perangkat yang dipilih. Panggil dari thread latar. Mengembalikan label, atau null bila gagal. */
 fun AdbController.connectUsb(t: UsbAdbBridge.Target): String? {
     val label = "USB · ${t.label}"
-    logCmd("adb -d usb (USB debugging)")
+    logCmd("adb -d usb")
     if (!listUsbTargets().any { it.device.deviceName == t.device.deviceName }) {
         logErr("${RunTitle.CONNECT_USB} gagal: $label sudah tidak terpasang. Colok ulang kabel, lalu ketuk \"Pilih Perangkat\" lagi")
         return null

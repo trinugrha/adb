@@ -273,7 +273,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
         }.apply { isDaemon = true; start() }
         val finished = done.await(PROBE_TIMEOUT_S, TimeUnit.SECONDS)
         daemon { holder.get()?.close() }
-        if (!finished) { why.set("HP target tidak menjawab dalam $PROBE_TIMEOUT_S detik"); whyDetail.set("") }
+        if (!finished) { why.set("HP target tidak menjawab dalam $PROBE_TIMEOUT_S dtk"); whyDetail.set("") }
         val result = finished && ok.get()
         if (!result) setDrop(why.get().ifEmpty { "pemeriksaan koneksi gagal" }, whyDetail.get())
         return result
