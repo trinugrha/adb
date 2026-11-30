@@ -50,6 +50,13 @@
     <dimen name="pin_icon_box">56dp</dimen>
     <dimen name="pin_box_gap">6dp</dimen>
     <dimen name="shake_distance">10dp</dimen>
+    <dimen name="spinner_stroke">3dp</dimen>
+    <dimen name="spinner_stroke_inner">2.5dp</dimen>
+    <dimen name="spinner_pad">2dp</dimen>
+    <dimen name="spinner_inset">6dp</dimen>
+    <dimen name="swipe_min_distance">80dp</dimen>
+    <dimen name="swipe_min_speed">400dp</dimen>
+    <dimen name="tab_hide_extra">32dp</dimen>
     <dimen name="index_min_width">22dp</dimen>
 
     <!-- Elevasi -->

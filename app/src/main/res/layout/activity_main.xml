@@ -686,7 +686,6 @@
 
                         <!-- Status MDM Mode (cek ulang hanya lewat ikon refresh) -->
                         <LinearLayout
-                            android:id="@+id/ownerPill"
                             style="@style/Hmdm.StatusBox"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"

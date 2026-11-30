@@ -68,4 +68,6 @@
     <color name="log_bg">#0B1220</color>
     <color name="log_stroke">#1E293B</color>
     <color name="log_text">#CBD5E1</color>
+    <color name="log_step">#FCD34D</color>
+    <color name="log_cmd">#38BDF8</color>
 </resources>
