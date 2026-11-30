@@ -33,7 +33,7 @@
     <string name="apk_title">Pilih File APK</string>
     <string name="apk_hint">Ketuk kotak di bawah untuk memilih satu atau beberapa file APK, lalu ketuk \"Pasang Aplikasi\".</string>
     <string name="apk_drop_title">Pilih File APK Di Sini</string>
-    <string name="apk_drop_sub">Dapat memilih lebih dari satu file APK</string>
+    <string name="apk_drop_sub">Boleh pilih lebih dari satu file APK</string>
     <string name="action_install">Pasang Aplikasi</string>
 
     <!-- Langkah 2: MDM Mode -->
