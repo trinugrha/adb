@@ -30,7 +30,7 @@ fun AdbController.connectUsb(t: UsbAdbBridge.Target): String? {
         logCause(e)
         return null
     }
-    logWarn("Di layar HP target mungkin muncul pertanyaan \"Izinkan USB debugging?\". Bila muncul, centang \"Selalu izinkan\", lalu ketuk \"OK\"")
+    logWarn("Di layar HP target mungkin muncul pertanyaan \"Izinkan USB debugging?\". Jika muncul, centang \"Selalu izinkan\", lalu ketuk \"OK\"")
     // Percobaan pertama bisa habis waktu selagi dialog di HP target belum disetujui; coba lagi setelah itu.
     var ok = false
     for (attempt in 1..USB_CONNECT_ATTEMPTS) {

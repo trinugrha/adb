@@ -26,7 +26,7 @@ private fun MainActivity.pickExport(what: String, fileName: String, buildJson: (
     onExportPicked = { uri ->
         try {
             writeText(uri, buildJson())
-            toastLong("Export $what berhasil. File sudah disimpan di lokasi yang kamu pilih")
+            toastLong("Export $what berhasil. File disimpan di lokasi yang kamu pilih")
         } catch (e: Exception) {
             val msg = "Export $what gagal: file tidak bisa disimpan di lokasi itu. Pilih lokasi lain, lalu coba lagi"
             toastLong(msg)
@@ -48,7 +48,7 @@ private fun MainActivity.pickImport(what: String, onParsed: (String) -> Set<Stri
                 ?: throw IOException("tidak bisa membuka file itu")
             if (bytes.size > MAX_IMPORT_BYTES) throw IllegalArgumentException("file terlalu besar, kemungkinan bukan file hasil Export")
             val imported = onParsed(String(bytes, Charsets.UTF_8))
-            toastLong("Import $what berhasil (${imported.joinToString()}). Ketuk \"Simpan\" supaya perubahan dipakai")
+            toastLong("Import $what berhasil (${imported.joinToString()}). Ketuk \"Simpan\" untuk memakai perubahan")
         } catch (e: Exception) {
             // Pesan dari kode ini sendiri (IllegalArgumentException / "tidak bisa ...") sudah berbahasa Indonesia
             // dan dipakai sebagai alasan; exception sistem diganti alasan umum.
@@ -168,11 +168,11 @@ private class ModelSettingsDialog {
             val d = dupType(m)
             when {
                 norm(m).isEmpty() -> {
-                    toastLong("Nama model belum diisi. Ketik nama model HP target. Contoh: SM-T225")
+                    toastLong("Nama model belum diisi. Contoh: SM-T225")
                     false
                 }
                 d != null -> {
-                    toastLong("Model $m sudah ada di daftar $d. Kalau ingin memindahkannya, hapus dulu dari daftar $d")
+                    toastLong("Model $m sudah ada di daftar $d. Hapus dulu dari daftar $d jika ingin memindahkannya")
                     false
                 }
                 else -> {
@@ -195,7 +195,7 @@ private class ModelSettingsDialog {
         refreshApps()
         refreshPerms()
         applyButtonState(busy)
-        toastLong("Pengaturan model perangkat tersimpan. Ketuk \"Cek Status\" supaya HP target dicek ulang dengan pengaturan baru")
+        toastLong("Pengaturan model tersimpan. Ketuk \"Cek Status\" untuk mengecek ulang HP target")
         return true
     }
 }
@@ -353,15 +353,15 @@ private class VersionSettingsDialog {
             val ver = inVer.text?.toString()?.trim().orEmpty()
             when {
                 !isValidPackageName(pkg) -> {
-                    toastLong("Nama paket aplikasi belum benar. Contoh: com.contoh.app")
+                    toastLong("Nama paket belum benar. Contoh: com.contoh.app")
                     false
                 }
                 ver.isEmpty() -> {
-                    toastLong("Versi belum diisi. Ketik versi aplikasi yang seharusnya terpasang di HP target")
+                    toastLong("Versi belum diisi. Isi versi aplikasi yang harus terpasang di HP target")
                     false
                 }
                 pkg in draftPkgs.getValue(current) -> {
-                    toastLong("Aplikasi ini sudah ada di daftar $current. Kalau ingin mengubah versinya, ketuk ikon edit di daftar")
+                    toastLong("Aplikasi ini sudah ada di daftar $current. Untuk mengubah versinya, ketuk ikon edit di daftar")
                     false
                 }
                 else -> {
@@ -387,7 +387,7 @@ private class VersionSettingsDialog {
         refreshApps()
         refreshPerms()
         applyButtonState(busy)
-        toastLong("Pengaturan aplikasi dan versi tersimpan. Ketuk \"Cek Status\" supaya HP target dicek ulang dengan pengaturan baru")
+        toastLong("Pengaturan aplikasi dan versi tersimpan. Ketuk \"Cek Status\" untuk mengecek ulang HP target")
         return true
     }
 }

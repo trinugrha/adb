@@ -31,8 +31,8 @@ object RunMessages {
      * "Pasang Aplikasi + Aktifkan MDM Mode", supaya kalimatnya tidak berbeda.
      */
     const val OWNER_WARNING =
-        "Perhatian: MDM Mode tidak bisa dimatikan lewat aplikasi ini. " +
-            "Satu-satunya cara adalah mereset HP target ke pengaturan pabrik, dan semua data di dalamnya akan hilang. " +
+        "Penting: MDM Mode tidak bisa dimatikan lewat aplikasi ini. " +
+            "Satu-satunya cara adalah reset pabrik HP target, dan semua datanya akan hilang. " +
             "Sebelum lanjut, hapus dulu semua akun (Google dan lainnya) dari HP target."
 
     /**
@@ -67,14 +67,14 @@ object RunMessages {
 
     /** Daftar "Periksa" untuk Pair dengan QR; satu teks dipakai popup waktu habis dan popup proses gagal. */
     val QR_PAIR_CHECKLIST = checklist(
-        "Layar \"Pair device with QR code\" di HP target masih terbuka, dan kameranya diarahkan ke QR di layar HP ini",
-        "HP target dan HP ini tersambung ke Wi-Fi yang sama (bukan Wi-Fi tamu / guest)"
+        "Layar \"Pair device with QR code\" di HP target masih terbuka dan kameranya mengarah ke QR di HP ini",
+        "Kedua HP memakai Wi-Fi yang sama (bukan Wi-Fi tamu)"
     )
 
     /** Daftar "Periksa" saat tidak ada HP target di port USB (popup Connect USB sebelum proses dimulai). */
     val NO_USB_TARGET_CHECKLIST = checklist(
-        "Kabel OTG sudah tertancap kuat di HP target (coba cabut lalu colok lagi)",
-        "USB debugging sudah dinyalakan di Opsi Developer HP target",
+        "Kabel OTG tertancap kuat di HP target (coba cabut lalu colok lagi)",
+        "USB debugging di HP target sudah menyala",
         "Mode USB di HP target dipilih \"Transfer file\""
     )
 
@@ -86,32 +86,32 @@ object RunMessages {
     fun failureHint(title: String, installFailed: Boolean = true): String = when (title) {
         RunTitle.PAIR_QR -> QR_PAIR_CHECKLIST
         RunTitle.PAIR -> checklist(
-            "IP, port, dan kode 6 angka sama persis dengan yang tampil di layar \"Pair device with pairing code\" di HP target",
-            "Kode masih berlaku (bila sudah lama, tutup lalu buka lagi layar itu untuk mendapat kode baru)",
-            "HP target dan HP ini tersambung ke Wi-Fi yang sama"
+            "IP, port, dan kode 6 angka sama persis dengan layar \"Pair device with pairing code\" di HP target",
+            "Kode masih berlaku (jika sudah lama, tutup lalu buka lagi layar itu untuk mendapat kode baru)",
+            "Kedua HP memakai Wi-Fi yang sama"
         )
         RunTitle.CONNECT_USB -> checklist(
             "Kabel USB tertancap kuat di kedua HP",
-            "Pertanyaan izin akses USB di layar HP ini sudah dijawab \"Izinkan\"",
-            "Pertanyaan \"Izinkan USB debugging?\" di layar HP target sudah dijawab OK (centang \"Selalu izinkan\")",
+            "Izin akses USB di layar HP ini sudah dijawab \"Izinkan\"",
+            "\"Izinkan USB debugging?\" di HP target sudah dijawab OK (centang \"Selalu izinkan\")",
             "Mode USB di HP target dipilih \"Transfer file\""
         )
         RunTitle.CONNECT -> checklist(
-            "IP dan port sama dengan yang tampil di layar utama Wireless debugging di HP target (port bisa berubah setiap Wireless debugging dinyalakan ulang)",
-            "HP target dan HP ini tersambung ke Wi-Fi yang sama",
-            "HP target sudah pernah di-pair (bila belum, lakukan \"Pair\" dulu)"
+            "IP dan port sama dengan layar utama Wireless debugging di HP target (port berubah setiap Wireless debugging dinyalakan ulang)",
+            "Kedua HP memakai Wi-Fi yang sama",
+            "HP target sudah pernah di-pair (jika belum, ketuk \"Pair\" dulu)"
         )
         RunTitle.INSTALL_AND_OWNER ->
             if (installFailed) failureHint(RunTitle.INSTALL) else failureHint(RunTitle.SET_OWNER)
         RunTitle.INSTALL -> checklist(
             "Layar HP target menyala dan koneksi masih tersambung",
-            "Ruang penyimpanan HP target masih cukup",
-            "Versi APK sama atau lebih baru dari yang sudah terpasang di HP target",
-            "Bila ada pertanyaan yang muncul di layar HP target, pilih setuju / izinkan"
+            "Penyimpanan HP target masih cukup",
+            "Versi APK sama atau lebih baru dari yang terpasang di HP target",
+            "Jika ada pertanyaan di layar HP target, pilih setuju / izinkan"
         )
         RunTitle.SET_OWNER -> checklist(
             "Semua akun (Google dan lainnya) sudah dihapus dari HP target",
-            "HP target masih baru, atau baru saja direset ke pengaturan pabrik",
+            "HP target masih baru atau baru direset pabrik",
             "Belum ada aplikasi lain yang memakai MDM Mode di HP target"
         )
         RunTitle.CLEAR_KASPERSKY -> checklist(
@@ -148,7 +148,7 @@ object RunMessages {
                 else "Pair berhasil, tetapi nomor port untuk Connect belum ditemukan otomatis.\n\nLangkah berikutnya: ${AdbMessages.CONNECT_MANUALLY}."
             RunTitle.CONNECT -> "HP ini sudah tersambung ke ${connNow ?: "HP target"}.\n\n$nextAfterConnect"
             RunTitle.CONNECT_USB -> "HP ini sudah tersambung ke HP target lewat kabel USB.\n\n$nextAfterConnect"
-            RunTitle.DISCONNECT -> "Koneksi ke HP target sudah diputus.\n\nLangkah berikutnya: bila ingin menyambung lagi, gunakan ${AdbMessages.HOW_TO_CONNECT}."
+            RunTitle.DISCONNECT -> "Koneksi ke HP target sudah diputus.\n\nLangkah berikutnya: jika ingin menyambung lagi, gunakan ${AdbMessages.HOW_TO_CONNECT}."
             RunTitle.INSTALL -> "$installed di HP target."
             RunTitle.SET_OWNER -> "MDM Mode sudah aktif di HP target, dan HMDM menjadi pengelolanya."
             RunTitle.INSTALL_AND_OWNER -> "$installed, dan MDM Mode sudah aktif di HP target dengan HMDM sebagai pengelolanya."

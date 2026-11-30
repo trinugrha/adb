@@ -29,7 +29,7 @@ internal fun MainActivity.showQrPairing() {
         layoutParams = LinearLayout.LayoutParams(size, size).apply { gravity = Gravity.CENTER_HORIZONTAL }
     }
     val hint2 = TextView(this).apply {
-        text = "HP ini dan HP target harus satu jaringan Wi-Fi."
+        text = "Pastikan kedua HP memakai Wi-Fi yang sama."
         setTextSizeRes(R.dimen.text_body)
         gravity = Gravity.CENTER
         setLineSpacing(0f, 1.3f)
@@ -62,7 +62,7 @@ internal fun MainActivity.showQrPairing() {
                 logHead(RunTitle.PAIR_QR, shownAt)
                 log(
                     LogLevel.ERR,
-                    "${RunTitle.PAIR_QR} gagal: ${AdbMessages.qrPairTimeout(QR_PAIR_TIMEOUT_MS / 1000)}. Pastikan kedua HP satu Wi-Fi, lalu coba lagi"
+                    "${RunTitle.PAIR_QR} gagal: ${AdbMessages.qrPairTimeout(QR_PAIR_TIMEOUT_MS / 1000)}. Pastikan kedua HP memakai Wi-Fi yang sama, lalu coba lagi"
                 )
                 logEnd(RunTitle.PAIR_QR, false, shownAt)
                 showConnProblem(

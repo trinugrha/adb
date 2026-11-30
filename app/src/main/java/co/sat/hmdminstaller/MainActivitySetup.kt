@@ -263,7 +263,7 @@ internal fun MainActivity.setupActionButtons() {
         showConfirm(
             "Hapus Data Aplikasi Kaspersky?",
             "Semua data dan pengaturan aplikasi Kaspersky di HP target akan dihapus.\n\n" +
-                "Langkah berikutnya: matikan dulu Aplikasi Admin Kaspersky lewat pengaturan di HP target (Langkah 2).",
+                "Langkah berikutnya: matikan Aplikasi Admin Kaspersky di pengaturan HP target (Langkah 2).",
             "Hapus"
         ) {
             runSkippingInfo(RunTitle.CLEAR_KASPERSKY) { adb.clearKasperskyData() }
@@ -273,7 +273,7 @@ internal fun MainActivity.setupActionButtons() {
         showConfirm(
             "Uninstall Aplikasi Kaspersky?",
             "Aplikasi Kaspersky akan di-uninstall dari HP target.\n\n" +
-                "Perhatian: sebelum uninstall, matikan dulu Aplikasi Admin Kaspersky di pengaturan HP target (Langkah 2). Kalau belum dimatikan, HP target akan menolak uninstall.",
+                "Penting: matikan dulu Aplikasi Admin Kaspersky di pengaturan HP target (Langkah 2). Jika belum, HP target akan menolak uninstall.",
             "Uninstall"
         ) {
             runSkippingInfo(RunTitle.UNINSTALL_KASPERSKY) { adb.uninstallKaspersky() }
@@ -287,7 +287,7 @@ internal fun MainActivity.setupActionButtons() {
         val list = apks.toList()
         showConfirm(
             "Pasang Aplikasi + Aktifkan MDM Mode?",
-            "Aplikasi dari file APK yang dipilih akan dipasang dulu. Setelah itu HMDM diaktifkan sebagai pengelola utama HP target (MDM Mode).\n\n${RunMessages.OWNER_WARNING}",
+            "Aplikasi dari file APK yang dipilih dipasang dulu, lalu HMDM diaktifkan sebagai pengelola utama HP target (MDM Mode).\n\n${RunMessages.OWNER_WARNING}",
             "Lanjutkan"
         ) {
             runSkippingInfo(RunTitle.INSTALL_AND_OWNER) {
@@ -302,9 +302,9 @@ internal fun MainActivity.setupLogButtons() {
         if (txtLog.length() > 0) {
             val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             cm.setPrimaryClip(ClipData.newPlainText("log", txtLog.text))
-            Toast.makeText(this, "Log berhasil disalin, tinggal ditempel di tempat lain", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Log disalin", Toast.LENGTH_SHORT).show()
         } else {
-            Toast.makeText(this, "Log masih kosong, belum ada yang bisa disalin", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Log masih kosong", Toast.LENGTH_SHORT).show()
         }
     }
     button(R.id.btnClearLog).setOnClickListener {

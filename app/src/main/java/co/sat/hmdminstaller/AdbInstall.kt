@@ -38,7 +38,7 @@ internal fun AdbController.install(apks: List<ApkItem>): Boolean {
     lastInstall = null
     if (!ensureConnected()) return false
     if (apks.isEmpty()) {
-        logWarn("Belum ada file APK yang dipilih. Pilih file APK terlebih dahulu")
+        logWarn("Belum ada file APK yang dipilih. Pilih file APK dulu")
         return false
     }
     var ok = 0

@@ -13,10 +13,10 @@ import java.util.concurrent.atomic.AtomicBoolean
 /** Minta konfirmasi sebelum keluar; peringatkan bila masih ada proses berjalan. */
 internal fun MainActivity.confirmExit() {
     if (isFinishing) return
-    val warn = if (busy) "\n\nPerhatian: ada proses yang masih berjalan. Kalau keluar sekarang, proses itu berhenti di tengah jalan dan bisa jadi belum selesai di HP target." else ""
+    val warn = if (busy) "\n\nProses masih berjalan. Jika keluar sekarang, proses berhenti dan mungkin belum selesai di HP target." else ""
     showConfirm(
         "Keluar dari Aplikasi?",
-        "Kalau keluar, koneksi ke HP target akan diputus dan daftar APK yang sudah dipilih akan dikosongkan.$warn",
+        "Jika keluar, koneksi ke HP target diputus dan daftar APK yang sudah dipilih dikosongkan.$warn",
         "Keluar", icon = R.drawable.ic_logout, tone = PopupTone.NAVY
     ) { exitApp() }
 }
@@ -60,8 +60,8 @@ internal fun MainActivity.refreshTargetState(skipInfo: Boolean) {
 
 /** Catatan nasib langkah "Aktifkan MDM Mode" di popup gagal "Pasang Aplikasi + Aktifkan MDM Mode". */
 private fun ownerNote(skipped: Boolean): String =
-    if (skipped) "Catatan: langkah \"Aktifkan MDM Mode\" tidak dijalankan karena APK HMDM gagal dipasang."
-    else "Catatan: langkah \"Aktifkan MDM Mode\" tetap dijalankan walaupun ada APK yang gagal. Hasilnya bisa dilihat di panel Log."
+    if (skipped) "Catatan: \"Aktifkan MDM Mode\" tidak dijalankan karena APK HMDM gagal dipasang."
+    else "Catatan: \"Aktifkan MDM Mode\" tetap dijalankan walau ada APK yang gagal. Hasilnya ada di panel Log."
 
 /** Popup hasil proses [title] di UI thread: ringkasan APK gagal, daftar penyebab + saran, atau pesan berhasil. */
 internal fun MainActivity.showRunResult(title: String, ok: Boolean) {

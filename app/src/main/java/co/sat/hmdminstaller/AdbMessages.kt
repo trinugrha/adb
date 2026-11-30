@@ -57,7 +57,7 @@ object AdbMessages {
             stalled ->
                 if (!advice) "pengiriman APK terhenti"
                 else if (viaUsb) "pengiriman APK terhenti. Cabut lalu colok lagi kabel USB, kemudian ketuk \"Pilih Perangkat\""
-                else "pengiriman APK terhenti. Pastikan HP target menyala dan satu Wi-Fi dengan HP ini, lalu ketuk \"Connect\" lagi"
+                else "pengiriman APK terhenti. Pastikan HP target menyala dan memakai Wi-Fi yang sama dengan HP ini, lalu ketuk \"Connect\" lagi"
             friendly != null ->
                 "$friendly ($code)" + (if (advice) code?.let { installAdvice[it] }?.let { ". $it" }.orEmpty() else "")
             code != null -> code
@@ -133,10 +133,10 @@ object AdbMessages {
     const val NEXT_AFTER_CONNECT = "pilih file APK lalu ketuk \"Pasang Aplikasi\", atau ketuk \"Aktifkan MDM Mode\""
 
     /** Langkah setelah Pair manual berhasil: IP connect terisi otomatis, tinggal port. Satu sumber untuk log dan popup. */
-    const val NEXT_AFTER_PAIR = "isi nomor port di kolom Connect (nomornya ada di layar utama Wireless debugging di HP target), lalu ketuk \"Connect\""
+    const val NEXT_AFTER_PAIR = "isi port di kolom Connect (ada di layar utama Wireless debugging di HP target), lalu ketuk \"Connect\""
 
     /** Langkah bila port connect tidak ditemukan otomatis (Pair dengan QR). Satu sumber untuk log dan popup. */
-    const val CONNECT_MANUALLY = "isi IP dan nomor port di kolom Connect (keduanya ada di layar utama Wireless debugging di HP target), lalu ketuk \"Connect\""
+    const val CONNECT_MANUALLY = "isi IP dan port di kolom Connect (keduanya ada di layar utama Wireless debugging di HP target), lalu ketuk \"Connect\""
 
     /** Alasan Pair dengan QR habis waktu. Satu sumber untuk baris ✗ di log dan isi popup. */
     fun qrPairTimeout(seconds: Long) =
@@ -153,12 +153,12 @@ object AdbMessages {
     const val NO_USB_TARGET = "HP target tidak terdeteksi di port USB"
 
     /** Penutup semua popup gagal. */
-    const val SEE_LOG = "Detail lengkap bisa dilihat di panel Log."
+    const val SEE_LOG = "Detail ada di panel Log."
 
     /** Peringatan model HP target belum ada di daftar; menunjuk letak ikon pengaturannya, sama seperti [emptyAppList]. */
     fun unknownModel(model: String): String =
         "Model HP target ($model) belum ada di daftar POS / PDA / TABLET, jadi status pemasangan dan izin tidak dicek. " +
-            "Tambahkan model lewat ikon + di kartu \"Informasi Status\", lalu ketuk \"Cek Status\" lagi"
+            "Tambahkan lewat ikon + di kartu \"Informasi Status\", lalu ketuk \"Cek Status\" lagi"
 
     /** Pecah "host:port" menjadi pasangan host dan port; null bila bukan bentuk itu. */
     fun splitHostPort(addr: String): Pair<String, Int>? {

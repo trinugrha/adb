@@ -49,7 +49,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
         /** Penyebab putus bila soket ditutup pihak lain. */
         const val DROP_CLOSED = "sambungan diputus oleh HP target atau jaringan Wi-Fi"
         /** Satu-satunya teks "belum terhubung", dipakai semua tempat agar tidak berbeda-beda. */
-        const val MSG_NOT_CONNECTED = "Belum terhubung ke HP target. Hubungkan terlebih dahulu lewat ${AdbMessages.HOW_TO_CONNECT}"
+        const val MSG_NOT_CONNECTED = "Belum terhubung ke HP target. Hubungkan dulu lewat ${AdbMessages.HOW_TO_CONNECT}"
     }
 
     private val appContext = context.applicationContext
@@ -61,7 +61,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
             mgr ?: AdbManager(appContext).also {
                 mgr = it
                 it.keyResetReason?.let { r ->
-                    logWarn("Kunci keamanan aplikasi dibuat ulang ($r). Akibatnya, HP target yang sudah di-pair harus di-pair ulang")
+                    logWarn("Kunci keamanan aplikasi dibuat ulang ($r), jadi HP target yang sudah di-pair harus di-pair ulang")
                 }
             }
         }
@@ -179,7 +179,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
             if (connect(addr, verbose = false, label = sessionLabel)) return true
         }
         val hint = if (viaUsb) "Pastikan kabel USB masih tertancap dan USB debugging di HP target menyala"
-                   else "Pastikan Wireless debugging di HP target masih menyala dan kedua HP satu Wi-Fi"
+                   else "Pastikan Wireless debugging di HP target masih menyala dan kedua HP memakai Wi-Fi yang sama"
         // Bentuk sama dengan "Connect gagal: alasan. saran".
         logErr("Sambung ulang gagal: $lastConnectReason. $hint")
         if (lastConnectDetail.isNotEmpty()) logDetail(lastConnectDetail)
@@ -297,7 +297,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
 
     fun pair(addr: String, code: String): Boolean {
         if (addr.isEmpty() || code.isEmpty()) {
-            logWarn("IP:Port pairing dan kode pairing belum diisi. Isi keduanya terlebih dahulu")
+            logWarn("IP:Port pairing dan kode pairing belum diisi. Isi dulu keduanya")
             return false
         }
         val (host, port) = AdbMessages.splitHostPort(addr) ?: run {
@@ -345,7 +345,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
      */
     fun connect(addr: String, verbose: Boolean = true, label: String? = null): Boolean {
         if (addr.isEmpty()) {
-            logWarn("IP:Port untuk Connect belum diisi. Isi keduanya terlebih dahulu")
+            logWarn("IP:Port untuk Connect belum diisi. Isi dulu keduanya")
             return false
         }
         val (host, port) = AdbMessages.splitHostPort(addr) ?: run {
@@ -391,7 +391,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
             } catch (e: Throwable) {
                 android.util.Log.e("AdbConnect", "connect $addr", e)
                 reason = AdbMessages.connectErrorReason(e)
-                advice = "Pastikan kedua HP satu Wi-Fi dan Wireless debugging menyala. " +
+                advice = "Pastikan kedua HP memakai Wi-Fi yang sama dan Wireless debugging menyala. " +
                     "Nomor port berubah setiap Wireless debugging dinyalakan ulang, jadi cek nomor port terbaru di HP target"
                 detail = generateSequence(e) { it.cause }.take(4)
                     .joinToString(" <- ") { Fmt.cause(it) }

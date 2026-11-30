@@ -292,7 +292,7 @@ class MainActivity : AppCompatActivity() {
             var ok = false
             try { ok = work() } catch (e: Throwable) {
                 runOnUiThread {
-                    log(LogLevel.ERR, "$title gagal: terjadi masalah yang penyebabnya belum diketahui. Coba lagi, dan laporkan bila terulang")
+                    log(LogLevel.ERR, "$title gagal: terjadi masalah yang penyebabnya belum diketahui. Coba lagi, dan laporkan jika terulang")
                     log(LogLevel.DETAIL, Fmt.cause(e))
                 }
             }
