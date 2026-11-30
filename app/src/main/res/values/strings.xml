@@ -43,7 +43,7 @@
     <string name="owner_status_label">STATUS MDM MODE</string>
     <string name="owner_unchecked">Belum diperiksa</string>
     <string name="cd_recheck_status">Cek ulang status</string>
-    <string name="owner_warning"><b>Penting:</b> hapus dulu semua akun (Google dan lainnya) dari HP target. Setelah MDM Mode aktif, hanya reset pabrik yang bisa mematikannya.</string>
+    <string name="owner_warning"><b>Penting:</b> hapus dulu semua akun (Google dan lainnya) dari HP target. Setelah MDM Mode aktif, hanya reset ke pengaturan pabrik yang bisa mematikannya.</string>
     <string name="action_owner">Aktifkan MDM Mode</string>
 
     <!-- Proses otomatis -->
@@ -101,7 +101,7 @@
     <string name="pin_show">Tampilkan PIN</string>
     <string name="pin_hide">Sembunyikan PIN</string>
     <string name="pin_login">Masuk</string>
-    <string name="pin_locked">Terlalu banyak PIN yang salah. Coba lagi dalam %1$d:%2$02d (menit:detik)</string>
+    <string name="pin_locked">Terlalu banyak PIN yang salah. Coba lagi dalam %1$d:%2$02d (menit:dtk)</string>
     <string name="pin_too_short">PIN harus %1$d digit</string>
     <string name="pin_wrong">PIN salah. Sisa kesempatan mencoba: %1$d</string>
 </resources>
