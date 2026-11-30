@@ -30,7 +30,7 @@ internal fun MainActivity.refreshHeader() {
             statusDot.backgroundTintList = ColorStateList.valueOf(colorOf(R.color.status_ok))
         }
         lost != null -> {
-            setStatusText("Terputus dari $lost · sambungkan lagi")
+            setStatusText("Terputus dari $lost, sambungkan lagi")
             statusDot.backgroundTintList = ColorStateList.valueOf(colorOf(R.color.status_bad))
         }
         else -> {

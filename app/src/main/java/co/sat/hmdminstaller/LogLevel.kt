@@ -159,6 +159,9 @@ package co.sat.hmdminstaller
  * - Popup berhasil memakai kalimat yang sama dengan baris ✓ di log (mis. mode nirkabel yang sudah aktif: "tidak perlu
  *   diubah lagi"). Awalan baris ✗ selalu nama proses yang sedang berjalan ("Connect USB gagal: ..."), termasuk untuk
  *   kegagalan membuka jalur USB.
+ * - Label peringatan di popup konfirmasi memakai "Perhatian:" (bukan "Penting:"), sama dengan label yang dikenali
+ *   [formatPopupMessage]. Jawaban tombol di layar HP target ("OK", "Izinkan", "Nonaktifkan") selalu dalam tanda kutip.
+ * - Teks status di header tidak memakai "·" untuk petunjuk ("Terputus dari X, sambungkan lagi").
  */
 enum class LogLevel(val marker: String, val bold: Boolean = false) {
     /** Pembuka satu proses. */

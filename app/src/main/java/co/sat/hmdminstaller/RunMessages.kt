@@ -31,7 +31,7 @@ object RunMessages {
      * "Pasang Aplikasi + Aktifkan MDM Mode", supaya kalimatnya tidak berbeda.
      */
     const val OWNER_WARNING =
-        "Penting: MDM Mode tidak bisa dimatikan lewat aplikasi ini. " +
+        "Perhatian: MDM Mode tidak bisa dimatikan lewat aplikasi ini. " +
             "Satu-satunya cara adalah reset pabrik HP target, dan semua datanya akan hilang. " +
             "Sebelum lanjut, hapus dulu semua akun (Google dan lainnya) dari HP target."
 
@@ -93,7 +93,7 @@ object RunMessages {
         RunTitle.CONNECT_USB -> checklist(
             "Kabel USB tertancap kuat di kedua HP",
             "Izin akses USB di layar HP ini sudah dijawab \"Izinkan\"",
-            "\"Izinkan USB debugging?\" di HP target sudah dijawab OK (centang \"Selalu izinkan\")",
+            "\"Izinkan USB debugging?\" di HP target sudah dijawab \"OK\" (centang \"Selalu izinkan\")",
             "Mode USB di HP target dipilih \"Transfer file\""
         )
         RunTitle.CONNECT -> checklist(

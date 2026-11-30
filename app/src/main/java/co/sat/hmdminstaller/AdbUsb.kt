@@ -45,7 +45,7 @@ fun AdbController.connectUsb(t: UsbAdbBridge.Target): String? {
         viaUsb = false
         logErr(
             "${RunTitle.CONNECT_USB} gagal: $connectReasonOrDefault. Pastikan USB debugging menyala, " +
-                "lalu jawab OK pada pertanyaan izin yang muncul di layar HP target"
+                "lalu jawab \"OK\" pada pertanyaan izin yang muncul di layar HP target"
         )
         // Penyebab teknis selalu di bawah baris ✗.
         if (lastConnectDetail.isNotEmpty()) logDetail(lastConnectDetail)

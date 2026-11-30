@@ -276,7 +276,7 @@ internal fun MainActivity.setupActionButtons() {
         showConfirm(
             "Uninstall Aplikasi Kaspersky?",
             "Aplikasi Kaspersky akan di-uninstall dari HP target.\n\n" +
-                "Penting: matikan dulu Aplikasi Admin Kaspersky di pengaturan HP target (Langkah 2). Jika belum, HP target akan menolak uninstall.",
+                "Perhatian: matikan dulu Aplikasi Admin Kaspersky di pengaturan HP target (Langkah 2). Jika belum, HP target akan menolak uninstall.",
             "Uninstall"
         ) {
             runSkippingInfo(RunTitle.UNINSTALL_KASPERSKY) { adb.uninstallKaspersky() }

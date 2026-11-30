@@ -48,7 +48,7 @@ fun AdbController.uninstallKaspersky(): Boolean {
         val reason = when {
             out.contains("DELETE_FAILED_DEVICE_POLICY_MANAGER") ->
                 "Kaspersky masih menjadi aplikasi admin di HP target. " +
-                    "Ulangi Langkah 2: buka Pengaturan › Keamanan › Aplikasi admin perangkat › Kaspersky, lalu ketuk Nonaktifkan"
+                    "Ulangi Langkah 2: buka Pengaturan › Keamanan › Aplikasi admin perangkat › Kaspersky, lalu ketuk \"Nonaktifkan\""
             out.contains("DELETE_FAILED_USER_RESTRICTED") || out.contains("OWNER_BLOCKED") ->
                 "HP target sedang dikelola aplikasi lain (MDM atau KES), jadi uninstall diblokir. " +
                     "Lepaskan HP target dari konsol KES/MDM, lalu coba lagi"

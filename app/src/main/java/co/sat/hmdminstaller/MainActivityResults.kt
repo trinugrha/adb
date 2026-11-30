@@ -69,7 +69,7 @@ internal fun MainActivity.showRunResult(title: String, ok: Boolean) {
     val isInstall = RunTitle.isInstall(title)
     if (!ok && isInstall && inst != null && inst.total > 1 && inst.failed.isNotEmpty()) {
         val shown = inst.failed.take(8).joinToString("\n") { (name, why) -> "• $name: ${plainReason(why)}" }
-        val more = if (inst.failed.size > 8) "\n• dan ${inst.failed.size - 8} APK lain yang juga gagal" else ""
+        val more = if (inst.failed.size > 8) "\n… ${inst.failed.size - 8} APK lain yang juga gagal tidak ditampilkan" else ""
         showConnProblem(
             if (inst.ok == 0) "Semua APK Gagal Dipasang" else "${inst.failed.size} APK Gagal Dipasang",
             "${inst.ok} dari ${inst.total} APK berhasil dipasang, ${inst.failed.size} gagal.\n\n" +
