@@ -94,8 +94,8 @@ internal class LogPanel(private val ctx: Context, private val txtLog: TextView, 
 
     private fun levelColor(level: LogLevel): Int = when (level) {
         LogLevel.HEAD, LogLevel.SUMMARY -> Color.WHITE
-        LogLevel.STEP -> Color.rgb(252, 211, 77)
-        LogLevel.CMD -> Color.rgb(56, 189, 248)
+        LogLevel.STEP -> ctx.colorOf(R.color.log_step)
+        LogLevel.CMD -> ctx.colorOf(R.color.log_cmd)
         LogLevel.OK, LogLevel.END_OK -> ctx.colorOf(R.color.status_ok)
         LogLevel.WARN -> ctx.colorOf(R.color.status_warn)
         LogLevel.ERR, LogLevel.END_ERR -> ctx.colorOf(R.color.status_bad)

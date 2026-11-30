@@ -137,14 +137,15 @@ private class ModelSettingsDialog {
             buildList()
 
             showPopup(
-                "Pengaturan Model Perangkat", "Daftarkan model HP target di sini. Model yang terdaftar akan dikenali otomatis sebagai POS, PDA, atau TABLET.",
+                "Pengaturan Model Perangkat",
+                "Daftarkan model HP target di sini. Model yang terdaftar akan dikenali otomatis sebagai POS, PDA, atau TABLET.",
                 icon = R.drawable.ic_settings, content = scroll, ownScroll = true, hasInput = true,
                 positive = "Simpan", negative = getString(R.string.action_cancel)
             ) { save() }
         }
     }
 
-    private fun norm(s: String) = s.uppercase().filter { it.isLetterOrDigit() }
+    private fun norm(s: String) = DeviceCatalog.normModel(s)
 
     /** Jenis yang sudah memuat model [m], atau null. */
     private fun dupType(m: String): String? =
@@ -275,7 +276,8 @@ private class VersionSettingsDialog {
             buildFields()
 
             showPopup(
-                "Pengaturan Aplikasi dan Versi", "Daftar aplikasi dan versi yang harus terpasang di tiap jenis HP target. Daftar ini dicek saat \"Cek Status\".",
+                "Pengaturan Aplikasi dan Versi",
+                "Daftar aplikasi dan versi yang harus terpasang di tiap jenis HP target. Daftar ini dicek saat \"Cek Status\".",
                 icon = R.drawable.ic_settings, content = scroll, ownScroll = true, hasInput = true,
                 positive = "Simpan", negative = getString(R.string.action_cancel)
             ) { save() }

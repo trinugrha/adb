@@ -21,9 +21,6 @@ import androidx.annotation.DimenRes
 import androidx.core.content.ContextCompat
 import com.google.android.material.button.MaterialButton
 
-/** Ukuran dp -> piksel. Dipakai bersama oleh semua tampilan yang dibuat lewat kode. */
-internal fun Context.dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
-
 /** Ukuran dari dimens.xml dalam piksel. */
 internal fun Context.px(@DimenRes id: Int): Int = resources.getDimensionPixelSize(id)
 

@@ -3,7 +3,7 @@ package co.sat.hmdminstaller
 import java.io.File
 
 /** Satu APK di daftar: file hasil pilihan user (disalin ke cache). */
-data class ApkItem(val name: String, val file: File, val builtIn: Boolean = false) {
+data class ApkItem(val name: String, val file: File) {
     val sizeText: String
         get() = Fmt.size(file.length())
 }

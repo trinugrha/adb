@@ -167,7 +167,7 @@ internal fun MainActivity.renderApkList() {
         apkListBox.addView(apkRow(i, item, canRemove) {
             if (busy || !isLinked()) return@apkRow
             apks.remove(item)
-            if (!item.builtIn) io.execute { item.file.delete() }
+            io.execute { item.file.delete() }
             refreshApkList()
         })
     }

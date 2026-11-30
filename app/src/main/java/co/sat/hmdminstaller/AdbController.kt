@@ -309,7 +309,10 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
             // Ditampung sebagai Any? agar aman baik pair() mengembalikan Boolean maupun void.
             val result: Any? = manager.pair(host, port, code)
             if (result == false) {
-                logErr("${RunTitle.PAIR} gagal: HP target menolak pairing, kode atau port-nya kurang tepat. Cek lagi kode dan port di layar HP target")
+                logErr(
+                    "${RunTitle.PAIR} gagal: HP target menolak pairing, kode atau port-nya kurang tepat. " +
+                        "Cek lagi kode dan port di layar HP target"
+                )
                 false
             } else {
                 logOk("Pair berhasil dengan $addr")

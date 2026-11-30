@@ -33,8 +33,9 @@ internal class TabBarBehavior(
                 if (e1 == null || tabs == null) return false
                 val dx = e2.x - e1.x
                 val dy = e2.y - e1.y
-                val d = activity.resources.displayMetrics.density
-                if (abs(dx) < 80 * d || abs(dx) < 2 * abs(dy) || abs(vx) < 400 * d) return false
+                val minDistance = activity.resources.getDimension(R.dimen.swipe_min_distance)
+                val minSpeed = activity.resources.getDimension(R.dimen.swipe_min_speed)
+                if (abs(dx) < minDistance || abs(dx) < 2 * abs(dy) || abs(vx) < minSpeed) return false
                 val target = tabs.selectedTabPosition + if (dx < 0) 1 else -1
                 val tab = tabs.getTabAt(target) ?: return false
                 if (!tab.view.isEnabled) return false
@@ -67,9 +68,8 @@ internal class TabBarBehavior(
     private fun setHidden(hide: Boolean, bar: View) {
         if (hidden == hide) return
         hidden = hide
-        val d = activity.resources.displayMetrics.density
         // Cukup jauh agar bar beserta bayangan dan jarak 16dp ke dasar layar ikut hilang.
-        val target = if (hide) bar.height + 32 * d else 0f
+        val target = if (hide) bar.height + activity.resources.getDimension(R.dimen.tab_hide_extra) else 0f
         anim?.cancel()
         anim = ValueAnimator.ofFloat(hideOffset, target).apply {
             duration = 180

@@ -145,10 +145,15 @@ object RunMessages {
                 "HP ini berhasil dipasangkan (pair) dengan HP target.\n\nLangkah berikutnya: ${AdbMessages.NEXT_AFTER_PAIR}."
             RunTitle.PAIR_QR ->
                 if (connNow != null) "Pair berhasil, dan HP ini sudah tersambung ke $connNow.\n\n$nextAfterConnect"
-                else "Pair berhasil, tetapi nomor port untuk Connect belum ditemukan otomatis.\n\nLangkah berikutnya: ${AdbMessages.CONNECT_MANUALLY}."
+                else {
+                    "Pair berhasil, tetapi nomor port untuk Connect belum ditemukan otomatis." +
+                        "\n\nLangkah berikutnya: ${AdbMessages.CONNECT_MANUALLY}."
+                }
             RunTitle.CONNECT -> "HP ini sudah tersambung ke ${connNow ?: "HP target"}.\n\n$nextAfterConnect"
             RunTitle.CONNECT_USB -> "HP ini sudah tersambung ke HP target lewat kabel USB.\n\n$nextAfterConnect"
-            RunTitle.DISCONNECT -> "Koneksi ke HP target sudah diputus.\n\nLangkah berikutnya: jika ingin menyambung lagi, gunakan ${AdbMessages.HOW_TO_CONNECT}."
+            RunTitle.DISCONNECT ->
+                "Koneksi ke HP target sudah diputus." +
+                    "\n\nLangkah berikutnya: jika ingin menyambung lagi, gunakan ${AdbMessages.HOW_TO_CONNECT}."
             RunTitle.INSTALL -> "$installed di HP target."
             RunTitle.SET_OWNER -> "MDM Mode sudah aktif di HP target, dan HMDM menjadi pengelolanya."
             RunTitle.INSTALL_AND_OWNER -> "$installed, dan MDM Mode sudah aktif di HP target dengan HMDM sebagai pengelolanya."

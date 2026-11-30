@@ -72,11 +72,11 @@ Setiap proses tampil sebagai satu blok berwarna: judul + jam, isi, lalu penutup 
 ── Pasang Aplikasi · 14:02:11
 [1/2] hmdm-launcher.apk (12.3 MB)
 > adb install -r hmdm-launcher.apk
-✓ Terpasang · 4.2 dtk
+✓ Berhasil dipasang · 4.2 dtk
 [2/2] agent.apk (3.1 MB)
 > adb install -r agent.apk
 ✗ Gagal: versi lebih rendah dari yang terpasang (INSTALL_FAILED_VERSION_DOWNGRADE)
-Ringkasan: 1 berhasil, 1 gagal dari 2 APK
+Ringkasan: 1 APK berhasil dipasang, 1 gagal (dari 2 APK)
 ✗ agent.apk: versi lebih rendah dari yang terpasang
 ✗ Gagal: Pasang Aplikasi · 6.0 dtk
 ```
@@ -84,9 +84,9 @@ Contoh proses Pair (manual): IP connect terisi otomatis dari IP pairing, port co
 ```
 ── Pair · 14:01:40
 > adb pair 192.168.1.20:37215 ******
-✓ Pairing berhasil: 192.168.1.20:37215
-IP connect diisi otomatis: 192.168.1.20
-Berikutnya: isi port connect (layar utama Wireless debugging HP target), lalu ketuk "Connect"
+✓ Pair berhasil dengan 192.168.1.20:37215
+IP untuk Connect sudah diisi otomatis: 192.168.1.20
+Berikutnya: isi port di kolom Connect (ada di layar utama Wireless debugging di HP target), lalu ketuk "Connect"
 ✓ Selesai: Pair · 1.3 dtk
 ```
 Output mentah HP target (baris rincian) hanya ditampilkan bila menambah informasi: stack trace, baris "Performing ...", dan baris yang mengulang alasan di atasnya dibuang. Proses baru selalu didahului satu baris kosong. Baris yang terlipat sejajar dengan isi pesan.
@@ -105,16 +105,15 @@ Warna ditentukan oleh `LogLevel`, format angka oleh `Fmt`. Aturan penulisan pesa
 - ADB memakai library [libadb-android](https://github.com/MuntashirAkon/libadb-android) (JitPack) + Conscrypt (TLS 1.3).
 - Kunci/sertifikat ADB dibuat sekali (`AdbManager.kt`) dan disimpan; pairing terikat pada kunci ini.
 - Install = `cmd package install -r -S <ukuran>` lewat stream `exec:` (setara `adb install -r`).
-- Package id `co.sat.hmdminstaller`, minSdk 28 (Android 9+), build debug.
+- Package id `co.sat.hmdminstaller`, minSdk 28 (Android 9+), build debug dan rilis.
 
-## PENTING: belum pernah dikompilasi
-Proyek ini ditulis tanpa akses Android SDK/Maven, jadi belum dikompilasi atau diuji di perangkat.
-Kemungkinan perlu penyesuaian kecil, terutama di `AdbManager.kt` / `AdbController.kt`
+## Catatan verifikasi
+Revisi terakhir kode ini diperiksa dan diedit tanpa Android SDK/Maven, jadi belum dikompilasi atau diuji di perangkat.
+Jalankan workflow *Build Debug* dulu setelah mengganti kode. Bila ada error, periksa terutama `AdbManager.kt` / `AdbController.kt`
 (nama method libadb-android) dan versi `libadb-android` di `app/build.gradle.kts` (cek tag terbaru di JitPack).
-Kirim pesan error build-nya jika ada, nanti diperbaiki.
 
 ## Panduan tampilan (UI)
-Semua ukuran, jarak, dan warna diambil dari resource, termasuk untuk tampilan yang dibuat lewat kode Kotlin. Jangan menulis angka langsung seperti `dp(12)` atau `textSize = 14f`.
+Semua ukuran, jarak, dan warna diambil dari resource, termasuk untuk tampilan yang dibuat lewat kode Kotlin. Jangan menulis angka langsung seperti `12 * density` atau `textSize = 14f`, dan jangan memakai `Color.rgb(...)`.
 - **Jarak**: `space_xs 4 · sm 8 · md 12 · lg 16 · xl 20 · 2xl 24` dp (`dimens.xml`). Di Kotlin: `px(R.dimen.space_md)`.
 - **Teks**: `text_caption 12 · body 14 · card_title 16 · dialog_title 18 · title 20` sp. Di Kotlin: `setTextSizeRes(R.dimen.text_body)`. Angka PIN memakai `text_pin_digit`.
 - **Garis & elevasi**: `stroke_width`, `stroke_width_strong`, `overlay_elevation`, `dialog_elevation`.
@@ -122,5 +121,5 @@ Semua ukuran, jarak, dan warna diambil dari resource, termasuk untuk tampilan ya
 
 ## Gaya kode
 - Konfigurasi editor di `.editorconfig` (UTF-8, LF, indentasi 4 spasi, maks. 150 karakter per baris Kotlin).
-- Workflow `Lint Kotlin` (`.github/workflows/lint.yml`) menjalankan ktlint di GitHub Actions. Saat ini hanya melapor
-  dan tidak menggagalkan build APK; hapus `continue-on-error` bila temuan sudah bersih.
+- Belum ada workflow lint otomatis (`.github/workflows` hanya berisi `build-debug.yml` dan `build-apk.yml`). Batas 150 karakter
+  per baris dijaga manual lewat `.editorconfig`.

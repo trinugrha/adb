@@ -36,7 +36,7 @@ internal fun MainActivity.onApksPicked(uris: List<Uri>?) {
         var unreadable = 0
         try {
             // Hapus file APK lama dari cache dulu (sebelum menyalin, agar nama yang sama tidak ikut terhapus).
-            old.filter { !it.builtIn }.forEach { it.file.delete() }
+            old.forEach { it.file.delete() }
             todo.forEach { (uri, name) ->
                 val item = copyToCache(uri, name)
                 if (item == null) failed++ else items.add(item)

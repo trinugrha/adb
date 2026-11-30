@@ -50,7 +50,8 @@ fun AdbController.uninstallKaspersky(): Boolean {
                 "Kaspersky masih menjadi aplikasi admin di HP target. " +
                     "Ulangi Langkah 2: buka Pengaturan › Keamanan › Aplikasi admin perangkat › Kaspersky, lalu ketuk Nonaktifkan"
             out.contains("DELETE_FAILED_USER_RESTRICTED") || out.contains("OWNER_BLOCKED") ->
-                "HP target sedang dikelola aplikasi lain (MDM atau KES), jadi uninstall diblokir. Lepaskan HP target dari konsol KES/MDM, lalu coba lagi"
+                "HP target sedang dikelola aplikasi lain (MDM atau KES), jadi uninstall diblokir. " +
+                    "Lepaskan HP target dari konsol KES/MDM, lalu coba lagi"
             out.contains("Unknown package", ignoreCase = true) || out.contains("not installed", ignoreCase = true) ->
                 "Aplikasi Kaspersky sudah tidak ada di HP target"
             else -> AdbMessages.KASPERSKY_COMMAND_FAILED

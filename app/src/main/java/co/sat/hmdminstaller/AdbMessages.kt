@@ -81,11 +81,15 @@ object AdbMessages {
         return when {
             "already has a device owner" in l || "device owner is already set" in l ->
                 "HP target sudah memakai MDM Mode dari aplikasi lain. Untuk menggantinya, reset HP target ke pengaturan pabrik"
-            "accounts" in l -> "masih ada akun (Google dan lainnya) di HP target. Hapus semua akun itu, atau reset HP target ke pengaturan pabrik"
-            "provisioned" in l || "already been set up" in l -> "HP target sudah pernah selesai disiapkan (setup awal). Reset HP target ke pengaturan pabrik, lalu coba lagi"
+            "accounts" in l ->
+                "masih ada akun (Google dan lainnya) di HP target. Hapus semua akun itu, atau reset HP target ke pengaturan pabrik"
+            "provisioned" in l || "already been set up" in l ->
+                "HP target sudah pernah selesai disiapkan (setup awal). Reset HP target ke pengaturan pabrik, lalu coba lagi"
             "unknown admin" in l || "does not exist" in l || "can't find admin" in l || ("not found" in l && "admin" in l) ->
                 "HMDM belum terpasang di HP target. Jalankan \"Pasang Aplikasi\" dulu, lalu coba lagi"
-            else -> "HP target menolak perintah. Pastikan HP target baru direset ke pengaturan pabrik dan belum ada akun (Google dan lainnya) di dalamnya"
+            else ->
+                "HP target menolak perintah. " +
+                    "Pastikan HP target baru direset ke pengaturan pabrik dan belum ada akun (Google dan lainnya) di dalamnya"
         }
     }
 
@@ -129,14 +133,19 @@ object AdbMessages {
     /** Versi ringkas [HOW_TO_CONNECT] untuk teks status di header (teksnya berjalan, jadi dibuat pendek). */
     const val HOW_TO_CONNECT_SHORT = "\"Pair\" lalu \"Connect\", atau \"Pilih Perangkat\" di tab \"USB\""
 
-    /** Langkah setelah berhasil terhubung (Pair dengan QR, Connect, Connect USB). Satu sumber untuk popup; bentuknya sama dengan [NEXT_AFTER_PAIR]. */
+    /**
+     * Langkah setelah berhasil terhubung (Pair dengan QR, Connect, Connect USB).
+     * Satu sumber untuk popup; bentuknya sama dengan [NEXT_AFTER_PAIR].
+     */
     const val NEXT_AFTER_CONNECT = "pilih file APK lalu ketuk \"Pasang Aplikasi\", atau ketuk \"Aktifkan MDM Mode\""
 
     /** Langkah setelah Pair manual berhasil: IP connect terisi otomatis, tinggal port. Satu sumber untuk log dan popup. */
     const val NEXT_AFTER_PAIR = "isi port di kolom Connect (ada di layar utama Wireless debugging di HP target), lalu ketuk \"Connect\""
 
     /** Langkah bila port connect tidak ditemukan otomatis (Pair dengan QR). Satu sumber untuk log dan popup. */
-    const val CONNECT_MANUALLY = "isi IP dan port di kolom Connect (keduanya ada di layar utama Wireless debugging di HP target), lalu ketuk \"Connect\""
+    const val CONNECT_MANUALLY =
+        "isi IP dan port di kolom Connect (keduanya ada di layar utama Wireless debugging di HP target), " +
+            "lalu ketuk \"Connect\""
 
     /** Alasan Pair dengan QR habis waktu. Satu sumber untuk baris ✗ di log dan isi popup. */
     fun qrPairTimeout(seconds: Long) =

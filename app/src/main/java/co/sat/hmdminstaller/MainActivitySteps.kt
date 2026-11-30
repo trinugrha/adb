@@ -62,7 +62,8 @@ internal fun MainActivity.showQrPairing() {
                 logHead(RunTitle.PAIR_QR, shownAt)
                 log(
                     LogLevel.ERR,
-                    "${RunTitle.PAIR_QR} gagal: ${AdbMessages.qrPairTimeout(QR_PAIR_TIMEOUT_MS / 1000)}. Pastikan kedua HP memakai Wi-Fi yang sama, lalu coba lagi"
+                    "${RunTitle.PAIR_QR} gagal: ${AdbMessages.qrPairTimeout(QR_PAIR_TIMEOUT_MS / 1000)}. " +
+                        "Pastikan kedua HP memakai Wi-Fi yang sama, lalu coba lagi"
                 )
                 logEnd(RunTitle.PAIR_QR, false, shownAt)
                 showConnProblem(

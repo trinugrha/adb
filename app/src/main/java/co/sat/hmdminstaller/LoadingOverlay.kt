@@ -149,22 +149,25 @@ class LoadingOverlay(private val activity: Activity) {
         var phase = 0f
             set(v) { field = v; invalidate() }
         private val accent = ctx.colorOf(R.color.accent_text)
-        private val d = ctx.resources.displayMetrics.density
+        private val strokeOuter = ctx.resources.getDimension(R.dimen.spinner_stroke)
+        private val strokeInner = ctx.resources.getDimension(R.dimen.spinner_stroke_inner)
+        private val pad = ctx.resources.getDimension(R.dimen.spinner_pad)
+        private val inset = pad + ctx.resources.getDimension(R.dimen.spinner_inset)
         private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            strokeWidth = 3 * d
+            strokeWidth = strokeOuter
             color = accent
             alpha = 40
         }
         private val outer = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            strokeWidth = 3 * d
+            strokeWidth = strokeOuter
             strokeCap = Paint.Cap.ROUND
             color = accent
         }
         private val inner = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            strokeWidth = 2.5f * d
+            strokeWidth = strokeInner
             strokeCap = Paint.Cap.ROUND
             color = accent
             alpha = 140
@@ -173,14 +176,12 @@ class LoadingOverlay(private val activity: Activity) {
 
         override fun onDraw(canvas: Canvas) {
             val c = width / 2f
-            val pad = 2 * d
             val r = c - pad
             oval.set(pad, pad, width - pad, height - pad)
             canvas.drawCircle(c, c, r, track)
             val sweep = 60f + 200f * (0.5f + 0.5f * sin(phase * 2 * Math.PI - Math.PI / 2).toFloat())
             canvas.drawArc(oval, phase * 720f - 90f, sweep, false, outer)
-            val ip = pad + 6 * d
-            oval.set(ip, ip, width - ip, height - ip)
+            oval.set(inset, inset, width - inset, height - inset)
             canvas.drawArc(oval, -phase * 540f, 100f, false, inner)
         }
     }

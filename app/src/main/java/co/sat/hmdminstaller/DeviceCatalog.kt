@@ -27,7 +27,7 @@ object DeviceCatalog {
         "TABLET" to emptyList()
     )
 
-    private fun normModel(s: String): String = s.uppercase().filter { it.isLetterOrDigit() }
+    internal fun normModel(s: String): String = s.uppercase().filter { it.isLetterOrDigit() }
 
     /**
      * Cocokkan [model] dengan [DEVICE_MODELS]. Cocok bila sama persis (abaikan huruf besar/kecil, spasi, tanda hubung)

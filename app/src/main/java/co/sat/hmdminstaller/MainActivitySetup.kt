@@ -138,7 +138,10 @@ internal fun MainActivity.setupConnectionButtons() {
     val btnConnect = button(R.id.btnConnect)
     btnPair.setOnClickListener {
         if (isLinked() || busy) return@setOnClickListener
-        if (rejectInvalidInput(RunTitle.PAIR, edtPairIp.text.toString(), edtPairPort.text.toString(), edtPairCode.text.toString())) return@setOnClickListener
+        val pairInvalid = rejectInvalidInput(
+            RunTitle.PAIR, edtPairIp.text.toString(), edtPairPort.text.toString(), edtPairCode.text.toString()
+        )
+        if (pairInvalid) return@setOnClickListener
         val addr = addr(edtPairIp.text.toString(), edtPairPort.text.toString())
         val code = clean(edtPairCode.text.toString())
         run(RunTitle.PAIR) { doPair(addr, code) }
@@ -287,7 +290,8 @@ internal fun MainActivity.setupActionButtons() {
         val list = apks.toList()
         showConfirm(
             "Pasang Aplikasi + Aktifkan MDM Mode?",
-            "Aplikasi dari file APK yang dipilih dipasang dulu, lalu HMDM diaktifkan sebagai pengelola utama HP target (MDM Mode).\n\n${RunMessages.OWNER_WARNING}",
+            "Aplikasi dari file APK yang dipilih dipasang dulu, lalu HMDM diaktifkan sebagai pengelola utama HP target (MDM Mode)." +
+                "\n\n${RunMessages.OWNER_WARNING}",
             "Lanjutkan"
         ) {
             runSkippingInfo(RunTitle.INSTALL_AND_OWNER) {
