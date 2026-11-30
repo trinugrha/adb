@@ -287,7 +287,7 @@ internal fun MainActivity.setupActionButtons() {
         val list = apks.toList()
         showConfirm(
             "Pasang Aplikasi + Aktifkan MDM Mode?",
-            "APK yang dipilih akan dipasang dulu, lalu HMDM dijadikan pengelola utama HP target (MDM Mode).\n\n${RunMessages.OWNER_WARNING}",
+            "Aplikasi dari file APK yang dipilih akan dipasang dulu. Setelah itu HMDM diaktifkan sebagai pengelola utama HP target (MDM Mode).\n\n${RunMessages.OWNER_WARNING}",
             "Lanjutkan"
         ) {
             runSkippingInfo(RunTitle.INSTALL_AND_OWNER) {

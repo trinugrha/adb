@@ -158,9 +158,9 @@ internal fun MainActivity.refreshPerms() {
     val (text, color) = when {
         !connected -> "Belum terhubung" to grey
         p == null || values.any { it == null } -> "Belum diperiksa" to grey
-        values.all { it == true } -> "Aktif ✓" to green
-        values.none { it == true } -> "Belum aktif" to red
-        else -> "Belum lengkap (${values.count { it == true }}/3)" to amber
+        values.all { it == true } -> "Semua izin aktif ✓" to green
+        values.none { it == true } -> "Belum ada izin yang aktif" to red
+        else -> "Baru sebagian aktif (${values.count { it == true }} dari 3 izin)" to amber
     }
     txtPermAdmin.text = text
     permAdminDot.backgroundTintList = ColorStateList.valueOf(color)
@@ -190,13 +190,13 @@ internal fun MainActivity.refreshApps() {
     val typeListEmpty = knownType != null && VersionStore.packages(knownType).isEmpty()
     val (text, color) = when {
         !connected -> "Belum terhubung" to grey
-        allEmpty || typeListEmpty -> "Daftar aplikasi kosong" to grey
+        allEmpty || typeListEmpty -> "Belum ada daftar aplikasi untuk dicek" to grey
         total == 0 -> "Belum diperiksa" to grey
         st == null -> "Belum diperiksa" to grey
-        missing.isEmpty() && wrong.isEmpty() -> "Versi sesuai ✓ ($total/$total)" to green
+        missing.isEmpty() && wrong.isEmpty() -> "Semua sesuai ✓ ($total dari $total aplikasi)" to green
         // Kuning: semua terpasang tapi ada versi yang berbeda. Merah: ada aplikasi yang belum terpasang.
-        missing.isEmpty() -> "Versi belum sesuai ($okCount/$total)" to amber
-        else -> "Belum sesuai ($okCount/$total)" to red
+        missing.isEmpty() -> "Ada versi yang berbeda ($okCount dari $total sesuai)" to amber
+        else -> "Ada yang belum terpasang ($okCount dari $total sesuai)" to red
     }
     txtApps.text = text
     appsDot.backgroundTintList = ColorStateList.valueOf(color)
@@ -208,10 +208,10 @@ internal fun MainActivity.refreshApps() {
     val allModelsEmpty = DeviceCatalog.DEVICE_MODELS.keys.all { ModelStore.models(it).isEmpty() }
     txtModel.text = when {
         !connected -> "Belum terhubung"
-        allModelsEmpty -> "Daftar model kosong"
+        allModelsEmpty -> "Belum ada daftar model"
         dm == null -> "Belum diperiksa"
         dm.second != null -> "${dm.first} · ${dm.second}"
-        else -> "${dm.first} · tidak dikenal"
+        else -> "${dm.first} · tidak ada di daftar"
     }
     // Rincian aplikasi bermasalah tidak ditampilkan di kartu; hanya ada di log.
     txtAppsDetail.text = ""
