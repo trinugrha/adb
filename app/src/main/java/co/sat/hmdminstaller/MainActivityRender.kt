@@ -197,7 +197,7 @@ internal fun MainActivity.refreshApps() {
         // Kuning: semua terpasang tapi ada versi yang berbeda. Merah: ada aplikasi yang belum terpasang,
         // dengan atau tanpa versi yang berbeda sekaligus.
         missing.isEmpty() -> "Ada versi yang berbeda ($okCount dari $total sesuai)" to amber
-        wrong.isEmpty() -> "Ada belum terpasang" to red
+        wrong.isEmpty() -> "Ada aplikasi yang belum terpasang ($okCount dari $total sesuai)" to red
         else -> "Belum terpasang ${missing.size}, versi berbeda ${wrong.size} ($okCount dari $total sesuai)" to red
     }
     txtApps.text = text

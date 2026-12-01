@@ -61,7 +61,7 @@ package co.sat.hmdminstaller
  *   di layar, mis. ketuk "Periksa Status".
  * - Petunjuk ke tombol menggunakan label yang benar-benar ada di layar: koneksi kabel ditunjuk dengan "Pilih Perangkat" di
  *   tab "USB" (bukan "Connect USB", yang hanya nama proses di log dan judul popup). Satuan waktu di popup juga "detik",
- *   bukan "detik".
+ *   bukan "dtk".
  * - Jalur menu Android ditulis dengan "›" (Pengaturan › Keamanan), bukan ">".
  * - Penyebab putus koneksi (`AdbController.lastDropReason`) ditulis dalam bahasa sehari-hari karena tampil di popup;
  *   nama exception dan jawaban mentah ada di `lastDropDetail`, hanya untuk baris DETAIL.

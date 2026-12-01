@@ -94,7 +94,7 @@ fun AdbController.enableTcpip(): Boolean {
         return false
     }
     // Tanpa output = adbd sudah restart dan menutup stream lebih dahulu, tetap dianggap berhasil.
-    logOk("Mode nirkabel berhasil diaktifkan (port $TCPIP_PORT). Koneksi melalui kabel USB akan terputus sendiri, itu normal")
+    logOk("Mode nirkabel berhasil diaktifkan (port $TCPIP_PORT). Koneksi melalui kabel USB akan terputus dengan sendirinya, hal ini normal")
     logStep("Berikutnya: ${AdbMessages.nextAfterTcpip(TCPIP_PORT)}")
     closeSessionAfterTcpip()
     return true

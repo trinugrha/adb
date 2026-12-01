@@ -54,7 +54,7 @@ internal fun MainActivity.onApksPicked(uris: List<Uri>?) {
                     log(
                         LogLevel.WARN,
                         "$unreadable file APK tidak dapat dibaca nama paketnya, sehingga file tersebut kemungkinan rusak atau tidak lengkap. " +
-                            "Pilih ulang file APK, karena \"Pasang Aplikasi + Aktifkan MDM Mode\" butuh APK HMDM yang terbaca"
+                            "Pilih ulang file APK, karena \"Pasang Aplikasi + Aktifkan MDM Mode\" membutuhkan APK HMDM yang terbaca"
                     )
                 }
                 busy = false
