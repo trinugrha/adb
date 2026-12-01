@@ -112,6 +112,19 @@ private val portRe = Regex("^[1-9]\\d{0,4}$")
 
 internal fun isValidIpv4(s: String) = ipv4Re.matches(s)
 
+/** IPv6 dalam kurung siku, mis. [fe80::1%wlan0] (hasil Pair dengan QR dapat berupa IPv6 bila perangkat tidak memberi IPv4). */
+private val ipv6Re = Regex("^\\[[0-9A-Fa-f:.]+(%[A-Za-z0-9_.-]+)?\\]$")
+
+internal fun isValidIp(s: String) = isValidIpv4(s) || ipv6Re.matches(s)
+
+/** Pecah "ip:port" yang ditempel di kolom IP; null bila tidak ada port di sana (IPv6 dalam kurung tidak ikut terpecah). */
+private fun splitPasted(ip: String): Pair<String, String>? {
+    val i = ip.lastIndexOf(':')
+    if (i <= 0) return null
+    val ok = if (ip.startsWith("[")) ip.lastIndexOf(']') < i else ip.indexOf(':') == i
+    return if (ok) ip.substring(0, i) to ip.substring(i + 1) else null
+}
+
 /** Standar port: angka saja, 1-65535, tanpa nol di depan. */
 internal fun isValidPort(s: String) = portRe.matches(s) && s.toInt() <= 65535
 
@@ -123,13 +136,9 @@ internal fun isValidPort(s: String) = portRe.matches(s) && s.toInt() <= 65535
 internal fun addressProblems(ipText: String, portText: String): List<String> {
     var ip = clean(ipText)
     var port = clean(portText)
-    val i = ip.lastIndexOf(':')
-    if (i > 0 && port.isEmpty()) {
-        port = ip.substring(i + 1)
-        ip = ip.substring(0, i)
-    }
+    if (port.isEmpty()) splitPasted(ip)?.let { (a, p) -> ip = a; port = p }
     val out = mutableListOf<String>()
-    if (ip.isNotEmpty() && !isValidIpv4(ip)) out += "IP \"${Fmt.clip(ip, 30)}\" tidak valid"
+    if (ip.isNotEmpty() && !isValidIp(ip)) out += "IP \"${Fmt.clip(ip, 30)}\" tidak valid"
     if (port.isNotEmpty() && !isValidPort(port)) out += "Port \"${Fmt.clip(port, 30)}\" tidak valid"
     return out
 }
@@ -149,10 +158,6 @@ internal fun pairCodeProblem(codeText: String): String? {
 internal fun addr(ipText: String, portText: String): String {
     var ip = clean(ipText)
     var port = clean(portText)
-    val i = ip.lastIndexOf(':')
-    if (i > 0 && port.isEmpty()) {
-        port = ip.substring(i + 1)
-        ip = ip.substring(0, i)
-    }
+    if (port.isEmpty()) splitPasted(ip)?.let { (a, p) -> ip = a; port = p }
     return if (ip.isEmpty() || port.isEmpty()) "" else "$ip:$port"
 }

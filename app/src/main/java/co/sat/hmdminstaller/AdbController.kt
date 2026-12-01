@@ -246,6 +246,8 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
         val holder = AtomicReference<AdbStream?>(null)
         val why = AtomicReference("")
         val whyDetail = AtomicReference("")
+        // Diset setelah waktu habis: bila openStream() baru selesai sesudahnya, stream ditutup oleh thread-nya sendiri.
+        val abandoned = AtomicBoolean(false)
         // openStream() sendiri dapat menggantung di soket yang nonaktif, sehingga seluruhnya dijalankan di thread terpisah
         // dan pemanggil (thread pemantau) menunggu paling lama 6 detik.
         Thread {
@@ -257,6 +259,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
                 if (loopback || reachable(addr)) {
                     val s = manager.openStream("shell:echo ok")
                     holder.set(s)
+                    if (abandoned.get()) { quietly { s.close() }; return@Thread }
                     val out = readAll(s.openInputStream())
                     ok.set(out.contains("ok"))
                     if (!ok.get()) {
@@ -272,6 +275,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
             } finally { done.countDown() }
         }.apply { isDaemon = true; start() }
         val finished = done.await(PROBE_TIMEOUT_S, TimeUnit.SECONDS)
+        if (!finished) abandoned.set(true)
         daemon { holder.get()?.close() }
         if (!finished) { why.set("perangkat target tidak menjawab dalam $PROBE_TIMEOUT_S detik"); whyDetail.set("") }
         val result = finished && ok.get()
@@ -329,7 +333,7 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
     fun findConnectAddr(host: String, timeoutMs: Long = 15_000): String? {
         logStep("Mencari nomor port untuk Connect di $host…")
         return AdbDiscovery.find(appContext, AdbDiscovery.TYPE_CONNECT, timeoutMs, AtomicBoolean(false)) { _, h, p ->
-            h == host && reachable("$h:$p")
+            h == host && reachable(AdbMessages.joinHostPort(h, p))
         }?.addr
     }
 
@@ -392,7 +396,6 @@ class AdbController(context: Context, @Volatile var sink: (LogLevel, String) -> 
                     quietly { manager.disconnect() }
                 }
             } catch (e: Throwable) {
-                android.util.Log.e("AdbConnect", "connect $addr", e)
                 reason = AdbMessages.connectErrorReason(e)
                 advice = "Pastikan kedua perangkat menggunakan Wi-Fi yang sama dan Wireless debugging aktif. " +
                     "Nomor port berubah setiap Wireless debugging diaktifkan ulang. Periksa nomor port terbaru di perangkat target"

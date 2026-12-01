@@ -85,7 +85,7 @@ fun AdbController.queryDeviceModel(): Pair<String, String?>? {
  */
 fun AdbController.queryRequiredPackages(type: String): Map<String, String?>? {
     if (type !in DeviceCatalog.DEVICE_PACKAGES) return null
-    val wanted = VersionStore.packages(type)
+    val wanted = VersionStore.packages(type).filter(::isValidPackageName)
     if (!libConnected) return null
     return try {
         val out = shell("pm list packages --user 0", QUERY_LONG_MS, quiet = true)
@@ -234,6 +234,8 @@ fun AdbController.checkHmdmPermissions(): HmdmPermissions? {
 }
 
 private fun AdbController.queryPackageInstalled(pkg: String): Boolean? {
+    // Nama paket disambung ke perintah shell: tolak yang tidak sah di sini, apa pun asalnya (bawaan maupun pengguna).
+    if (!isValidPackageName(pkg)) return null
     if (!libConnected) return null
     return try {
         val out = shell("pm list packages --user 0 $pkg", QUERY_SHORT_MS, quiet = true)

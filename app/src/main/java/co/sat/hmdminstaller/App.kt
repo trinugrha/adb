@@ -46,15 +46,16 @@ class App : Application() {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
         val mainThread = Looper.getMainLooper().thread
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
-            if (t === mainThread) {
-                // Hanya crash sungguhan (main thread) yang disimpan; exception thread latar tidak mematikan aplikasi,
-                // jadi tidak boleh memicu pesan "aplikasi berhenti" saat dibuka kembali.
+            // Main thread dan Error (OutOfMemoryError, NoSuchMethodError, dst) adalah crash sungguhan: disimpan lalu
+            // diteruskan. Hanya Exception di thread latar yang ditelan, karena tidak mematikan aplikasi.
+            if (t === mainThread || e is Error) {
                 quietly {
                     val report = "${Fmt.stamp(System.currentTimeMillis())}, thread ${t.name}\n${Log.getStackTraceString(e)}"
                     File(filesDir, CRASH_FILE).writeText(report)
                 }
                 previous?.uncaughtException(t, e)
             } else {
+                quietly { Log.w("App", "Exception di thread ${t.name}", e) }
                 quietly {
                     logListener?.invoke(LogLevel.WARN, "Terjadi kesalahan di proses latar, tetapi aplikasi tetap berjalan")
                     logListener?.invoke(LogLevel.DETAIL, "Thread ${t.name}: ${Fmt.cause(e)}")

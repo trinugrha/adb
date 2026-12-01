@@ -28,7 +28,7 @@ object AdbDiscovery {
     const val TYPE_CONNECT = "_adb-tls-connect._tcp"
 
     class Found(val name: String, val host: String, val port: Int) {
-        val addr: String get() = "$host:$port"
+        val addr: String get() = AdbMessages.joinHostPort(host, port)
     }
 
     /** Data QR: nama layanan + kode pairing sekali gunakan. */

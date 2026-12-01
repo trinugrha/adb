@@ -110,7 +110,7 @@ internal class LedTickerView @JvmOverloads constructor(
     /** Hormati pengaturan sistem "Remove animations" (skala durasi animasi 0). */
     private fun animationsEnabled(): Boolean = try {
         Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
-    } catch (_: Exception) { true }
+    } catch (e: Exception) { true }
 
     private fun shouldRun(): Boolean = isAttachedToWindow && isShown && windowVisibility == View.VISIBLE
 

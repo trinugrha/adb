@@ -49,7 +49,8 @@ class PinStore(context: Context) {
     /** Periksa PIN di thread latar; [onResult] dipanggil di UI thread. Antrean yang sama dengan [ensureDefaultAsync]. */
     fun verifyAsync(pin: String, onResult: (Boolean) -> Unit) {
         EXEC.execute {
-            val ok = verify(pin)
+            // Apa pun yang terjadi, onResult harus dipanggil; bila tidak, layar PIN tertahan di status "memeriksa".
+            val ok = try { verify(pin) } catch (e: Throwable) { false }
             MAIN.post { onResult(ok) }
         }
     }
@@ -88,7 +89,13 @@ class PinStore(context: Context) {
         if (lockRemainingMs() > 0) return false
         val saltHex = sp.getString(K_SALT, null) ?: return false
         val hashHex = sp.getString(K_HASH, null) ?: return false
-        val ok = MessageDigest.isEqual(hash(pin, saltHex.fromHex()), hashHex.fromHex())
+        val ok = try {
+            MessageDigest.isEqual(hash(pin, saltHex.fromHex()), hashHex.fromHex())
+        } catch (e: RuntimeException) {
+            // Hash atau salt di penyimpanan rusak (tidak dapat dibaca): buat ulang PIN bawaan supaya tidak terkunci selamanya.
+            set(DEFAULT_PIN)
+            return false
+        }
         if (ok) {
             sp.edit().putInt(K_FAILS, 0).also { clearLock(it) }.apply()
         } else {

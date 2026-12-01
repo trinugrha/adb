@@ -43,7 +43,6 @@ Ketuk ikon **gerigi** di kartu **Informasi Status** (pojok kanan atas kartu) unt
 - Pilih jenis perangkat (POS / TABLET / PDA), ubah kolom versionName per aplikasi. Kolom kosong = aplikasi hanya diperiksa terpasang.
 - **+ Tambah aplikasi**: isi nama paket (mis. `com.contoh.app`) dan versi (wajib diisi). Setelah ditambahkan, versi dapat dikosongkan melalui ikon pensil (aplikasi hanya diperiksa terpasang).
 - Ikon **sampah** di samping setiap aplikasi: hapus dari daftar jenis itu.
-- **Reset ke bawaan** mengembalikan daftar dan versi jenis yang dipilih ke nilai di `DeviceCatalog.kt` (`DEVICE_PACKAGES`, `EXPECTED_VERSIONS`).
 - Semua perubahan baru disimpan saat menekan **Simpan** (Batal = dibuang). Penyimpanan: `VersionStore.kt`.
 
 ## Opsi USB debugging (kabel)

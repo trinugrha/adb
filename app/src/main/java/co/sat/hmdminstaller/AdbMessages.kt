@@ -174,8 +174,18 @@ object AdbMessages {
         val i = addr.lastIndexOf(':')
         if (i <= 0) return null
         val port = addr.substring(i + 1).toIntOrNull() ?: return null
-        return addr.substring(0, i) to port
+        var host = addr.substring(0, i)
+        // IPv6 ditulis "[alamat]:port" (alamat link-local boleh memuat "%wlan0"); IPv6 tanpa kurung ambigu, ditolak.
+        if (host.startsWith("[")) {
+            if (!host.endsWith("]")) return null
+            host = host.substring(1, host.length - 1)
+        } else if (host.contains(':')) return null
+        if (host.isEmpty()) return null
+        return host to port
     }
+
+    /** Gabung host dan port menjadi "host:port"; IPv6 diberi kurung siku. */
+    fun joinHostPort(host: String, port: Int): String = if (host.contains(':')) "[$host]:$port" else "$host:$port"
 
     /** Alasan singkat (tanpa saran) dari exception saat connect. Rantai teknis lengkap dicetak terpisah sebagai DETAIL. */
     fun connectErrorReason(e: Throwable): String {
