@@ -12,7 +12,7 @@
     <string name="conn_title_wireless">KONEKSI WIRELESS DEBUGGING</string>
     <string name="conn_title_usb">KONEKSI USB DEBUGGING</string>
     <string name="pair_title">ADB Pair</string>
-    <string name="pair_hint">Di HP target, buka Opsi Developer › Wireless debugging › Pair device with pairing code. Isi IP, port, dan kode 6 angka yang tampil di sana ke kolom di bawah, lalu ketuk \"Pair\". Atau ketuk \"Pair dengan QR\" agar tidak perlu mengetik.</string>
+    <string name="pair_hint">Di perangkat target, buka Opsi Developer › Wireless debugging › Pair device with pairing code. Isi IP, port, dan kode 6 angka yang tampil di sana ke kolom di bawah, kemudian ketuk \"Pair\". Atau ketuk \"Pair dengan QR\" agar tidak perlu mengetik.</string>
     <string name="pair_or_manual">atau isi manual</string>
     <string name="pair_qr">Pair dengan QR</string>
     <string name="hint_pair_ip">IP pairing</string>
@@ -20,35 +20,35 @@
     <string name="hint_pair_code">Kode pairing</string>
     <string name="action_pair">Pair</string>
     <string name="connect_title">ADB Connect</string>
-    <string name="connect_hint">Buka layar utama Wireless debugging di HP target, bukan layar pairing. Isi IP dan port yang tampil di sana ke kolom di bawah, lalu ketuk \"Connect\".</string>
+    <string name="connect_hint">Buka layar utama Wireless debugging di perangkat target, bukan layar pairing. Isi IP dan port yang tampil di sana ke kolom di bawah, kemudian ketuk \"Connect\".</string>
     <string name="hint_connect_ip">IP connect</string>
     <string name="action_disconnect">Disconnect</string>
     <string name="action_connect">Connect</string>
     <string name="usb_title">USB Debugging (Kabel)</string>
-    <string name="usb_hint">Nyalakan USB debugging di Opsi Developer HP target. Sambungkan HP target ke HP ini dengan kabel USB (OTG), lalu ketuk \"Pilih Perangkat\".</string>
+    <string name="usb_hint">Aktifkan USB debugging di Opsi Developer perangkat target. Sambungkan perangkat target ke perangkat ini dengan kabel USB (OTG), kemudian ketuk \"Pilih Perangkat\".</string>
     <string name="usb_pick_device">Pilih Perangkat</string>
 
     <!-- Langkah 1: instalasi -->
     <string name="step_install_label">INSTALASI APLIKASI</string>
     <string name="apk_title">Pilih File APK</string>
-    <string name="apk_hint">Ketuk kotak di bawah untuk memilih satu atau beberapa file APK, lalu ketuk \"Pasang Aplikasi\".</string>
+    <string name="apk_hint">Ketuk kotak di bawah untuk memilih satu atau beberapa file APK, kemudian ketuk \"Pasang Aplikasi\".</string>
     <string name="apk_drop_title">Pilih File APK Di Sini</string>
-    <string name="apk_drop_sub">Boleh pilih lebih dari satu file APK</string>
+    <string name="apk_drop_sub">Dapat memilih lebih dari satu file APK</string>
     <string name="action_install">Pasang Aplikasi</string>
 
     <!-- Langkah 2: MDM Mode -->
     <string name="step_owner_label">ATUR HAK AKSES</string>
     <string name="owner_title">Aktifkan MDM Mode</string>
-    <string name="owner_hint">Menjadikan Headwind MDM (HMDM) sebagai pengelola utama HP target, sehingga HMDM bisa mengatur HP tersebut dan memberi izin ke aplikasi.</string>
+    <string name="owner_hint">Menjadikan Headwind MDM (HMDM) sebagai pengelola utama perangkat target, sehingga HMDM dapat mengatur perangkat tersebut dan memberi izin ke aplikasi.</string>
     <string name="owner_status_label">STATUS MDM MODE</string>
     <string name="owner_unchecked">Belum diperiksa</string>
-    <string name="cd_recheck_status">Cek ulang status</string>
-    <string name="owner_warning"><b>Perhatian:</b> hapus dulu semua akun (Google dan lainnya) dari HP target. Setelah MDM Mode aktif, hanya reset ke pengaturan pabrik yang bisa mematikannya.</string>
+    <string name="cd_recheck_status">Periksa ulang status</string>
+    <string name="owner_warning"><b>Perhatian:</b> hapus terlebih dahulu semua akun (Google dan lainnya) dari perangkat target. Setelah MDM Mode aktif, hanya reset ke pengaturan pabrik yang dapat menonaktifkannya.</string>
     <string name="action_owner">Aktifkan MDM Mode</string>
 
     <!-- Proses otomatis -->
     <string name="auto_title">Proses Otomatis</string>
-    <string name="auto_hint">Memasang aplikasi dari file APK yang dipilih, lalu langsung mengaktifkan MDM Mode, cukup dengan satu ketukan. Pastikan HP target sudah terhubung dan file APK sudah dipilih.</string>
+    <string name="auto_hint">Memasang aplikasi dari file APK yang dipilih, kemudian langsung mengaktifkan MDM Mode, cukup dengan satu ketukan. Pastikan perangkat target sudah terhubung dan file APK sudah dipilih.</string>
     <string name="action_auto">Pasang Aplikasi + Aktifkan MDM Mode</string>
 
     <!-- Lihat lainnya -->
@@ -59,24 +59,24 @@
     <string name="info_title">Informasi Status</string>
     <string name="cd_model_settings">Pengaturan model perangkat</string>
     <string name="cd_version_settings">Pengaturan versi aplikasi</string>
-    <string name="info_hint">Ketuk \"Cek Status\" untuk memastikan aplikasi di HP target sudah terpasang dan semua izinnya menyala.</string>
+    <string name="info_hint">Ketuk \"Periksa Status\" untuk memastikan aplikasi di perangkat target sudah terpasang dan semua izinnya aktif.</string>
     <string name="info_model_label">MODEL PERANGKAT</string>
     <string name="info_install_label">STATUS INSTALASI</string>
     <string name="info_permission_label">STATUS IZIN</string>
-    <string name="action_check_status">Cek Status</string>
+    <string name="action_check_status">Periksa Status</string>
 
     <!-- Kaspersky -->
     <string name="kaspersky_title">Uninstall Aplikasi Kaspersky</string>
-    <string name="kaspersky_hint">Lakukan tiga langkah di bawah sesuai urutannya. Jika urutannya terbalik, uninstall bisa ditolak.</string>
+    <string name="kaspersky_hint">Lakukan tiga langkah di bawah sesuai urutannya. Jika urutannya terbalik, uninstall dapat ditolak.</string>
     <string name="kaspersky_step1_title">Hapus Data Aplikasi Kaspersky</string>
-    <string name="kaspersky_step1">Pastikan HP target sudah terhubung, ketuk tombol di bawah, lalu konfirmasi. Jika berhasil, log menampilkan \"Data dan pengaturan aplikasi Kaspersky berhasil dihapus\".</string>
-    <string name="kaspersky_step2_title">Matikan Aplikasi Admin Kaspersky di HP target</string>
-    <string name="kaspersky_step2">Di HP target, buka <b>Pengaturan › Keamanan › Aplikasi admin perangkat</b> (di beberapa merek: <b>Keamanan &amp; privasi › Lainnya</b>), pilih <b>Kaspersky</b>, lalu ketuk <b>Nonaktifkan</b>. Jika tidak bisa, lepaskan dulu HP target dari konsol KES/MDM (pengelola dari Kaspersky).</string>
-    <string name="kaspersky_step3">Ketuk tombol di bawah, lalu konfirmasi. Jika berhasil, log menampilkan \"Aplikasi Kaspersky berhasil di-uninstall\".</string>
+    <string name="kaspersky_step1">Pastikan perangkat target sudah terhubung, ketuk tombol di bawah, kemudian konfirmasi. Jika berhasil, log menampilkan \"Data dan pengaturan aplikasi Kaspersky berhasil dihapus\".</string>
+    <string name="kaspersky_step2_title">Nonaktifkan Aplikasi Admin Kaspersky di perangkat target</string>
+    <string name="kaspersky_step2">Di perangkat target, buka <b>Pengaturan › Keamanan › Aplikasi admin perangkat</b> (di beberapa merek: <b>Keamanan &amp; privasi › Lainnya</b>), pilih <b>Kaspersky</b>, kemudian ketuk <b>Nonaktifkan</b>. Jika tidak berhasil, lepaskan terlebih dahulu perangkat target dari konsol KES/MDM (pengelola dari Kaspersky).</string>
+    <string name="kaspersky_step3">Ketuk tombol di bawah, kemudian konfirmasi. Jika berhasil, log menampilkan \"Aplikasi Kaspersky berhasil di-uninstall\".</string>
 
     <!-- TCP/IP -->
     <string name="tcpip_title">Aktifkan Mode Nirkabel</string>
-    <string name="tcpip_hint">Memungkinkan HP target tersambung lewat Wi-Fi, sehingga kabel USB bisa dicabut setelahnya. HP target dan HP ini harus memakai Wi-Fi yang sama.</string>
+    <string name="tcpip_hint">Memungkinkan perangkat target tersambung melalui Wi-Fi, sehingga kabel USB dapat dilepas setelahnya. Perangkat target dan perangkat ini harus menggunakan Wi-Fi yang sama.</string>
     <string name="tcpip_status_label">STATUS MODE NIRKABEL</string>
     <string name="action_tcpip">Aktifkan Mode Nirkabel</string>
 
@@ -101,7 +101,7 @@
     <string name="pin_show">Tampilkan PIN</string>
     <string name="pin_hide">Sembunyikan PIN</string>
     <string name="pin_login">Masuk</string>
-    <string name="pin_locked">Terlalu banyak PIN yang salah. Coba lagi dalam %1$d:%2$02d (menit:dtk)</string>
+    <string name="pin_locked">Terlalu banyak PIN yang salah. Coba kembali dalam %1$d:%2$02d (menit:detik)</string>
     <string name="pin_too_short">PIN harus %1$d digit</string>
     <string name="pin_wrong">PIN salah. Sisa kesempatan mencoba: %1$d</string>
 </resources>

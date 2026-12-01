@@ -684,7 +684,7 @@
                             android:layout_marginTop="@dimen/space_xs"
                             android:text="@string/owner_hint" />
 
-                        <!-- Status MDM Mode (cek ulang hanya lewat ikon refresh) -->
+                        <!-- Status MDM Mode (periksa ulang hanya melalui ikon refresh) -->
                         <LinearLayout
                             style="@style/Hmdm.StatusBox"
                             android:layout_width="match_parent"
@@ -894,7 +894,7 @@
                     android:orientation="vertical"
                     android:visibility="gone">
 
-                    <!-- Informasi Status (dibaca lewat tombol Cek Status) -->
+                    <!-- Informasi Status (dibaca melalui tombol Periksa Status) -->
                     <com.google.android.material.card.MaterialCardView
                         android:id="@+id/appsPill"
                         style="@style/Widget.Hmdm.Card"
@@ -1146,7 +1146,7 @@
                                     app:iconPadding="@dimen/space_sm" />
                             </LinearLayout>
 
-                            <!-- Langkah 2: nonaktifkan admin (manual di HP) -->
+                            <!-- Langkah 2: nonaktifkan admin (manual di perangkat) -->
                             <LinearLayout
                                 style="@style/Hmdm.StatusBox"
                                 android:layout_width="match_parent"
@@ -1269,7 +1269,7 @@
                                     android:layout_marginTop="@dimen/space_xs"
                                     android:text="@string/tcpip_hint" />
 
-                                <!-- Status mode TCP/IP (Wi-Fi) di HP target -->
+                                <!-- Status mode TCP/IP (Wi-Fi) di perangkat target -->
                                 <LinearLayout
                                     style="@style/Hmdm.StatusBox"
                                     android:layout_width="match_parent"
