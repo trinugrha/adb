@@ -5,7 +5,7 @@ package co.sat.hmdminstaller
  * dan versi. Murni data dan fungsi tanpa state; perubahan pengguna ada di [VersionStore] dan [ModelStore].
  */
 object DeviceCatalog {
-    /** Daftar aplikasi wajib per jenis perangkat (dipakai ceklist "Status Instalasi"). */
+    /** Daftar aplikasi wajib per jenis perangkat (digunakan daftar periksa "Status Instalasi"). */
     val DEVICE_PACKAGES: Map<String, List<String>> = linkedMapOf(
         "POS" to emptyList(),
         "PDA" to emptyList(),
@@ -13,12 +13,12 @@ object DeviceCatalog {
     )
     /**
      * Versi aplikasi yang diharapkan (versionName) per jenis perangkat. Jenis tanpa daftar versi
-     * hanya dicek terpasang atau tidak.
+     * hanya diperiksa terpasang atau tidak.
      */
     val EXPECTED_VERSIONS: Map<String, Map<String, String>> = emptyMap()
 
     /**
-     * Daftar model bawaan (kosong; diisi lewat Pengaturan Model Perangkat) per jenis perangkat; dipakai kartu Informasi
+     * Daftar model bawaan (kosong; diisi melalui Pengaturan Model Perangkat) per jenis perangkat; digunakan kartu Informasi
      * Status untuk memilih POS / PDA / TABLET otomatis.
      */
     val DEVICE_MODELS: Map<String, List<String>> = linkedMapOf(

@@ -16,7 +16,7 @@ import android.text.style.StyleSpan
  * Merapikan teks isi popup supaya mudah dipindai:
  * - label ("Penyebab:", "Periksa:", "Langkah berikutnya:", "Catatan:", "Perhatian:") ditebalkan, diberi warna sendiri,
  *   dan ditaruh di barisnya sendiri; isinya turun ke baris di bawahnya ("Perintah:" tetap satu baris, monospace);
- * - baris "• " diberi indent gantung selebar tanda "• ", jadi baris lanjutan sejajar tepat dengan isi;
+ * - baris "• " diberi indent gantung selebar tanda "• ", sehingga baris lanjutan sejajar tepat dengan isi;
  * - baris kosong pemisah antarbagian dibuat setengah tinggi supaya bagian terpisah jelas tanpa terlalu renggang.
  */
 internal fun Context.formatPopupMessage(text: String): CharSequence {

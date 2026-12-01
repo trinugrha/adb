@@ -5,7 +5,7 @@ import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.PowerManager
 
-/** Cegah Wi-Fi / CPU HP ini tidur saat operasi panjang (install APK besar). */
+/** Cegah Wi-Fi / CPU perangkat ini tidur saat operasi panjang (install APK besar). */
 internal class PowerLocks(context: Context) {
     private val appContext = context.applicationContext
     private var wifiLock: WifiManager.WifiLock? = null

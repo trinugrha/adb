@@ -14,7 +14,7 @@ import android.widget.TextView
 
 /**
  * Baris untuk [item] ke-[index] (mulai 0): nomor, nama, ukuran, dan tombol hapus.
- * [canRemove] false = tombol hapus mati dan redup; [onRemove] dipanggil saat tombol hapus diketuk.
+ * [canRemove] false = tombol hapus nonaktif dan redup; [onRemove] dipanggil saat tombol hapus diketuk.
  */
 internal fun Context.apkRow(index: Int, item: ApkItem, canRemove: Boolean, onRemove: () -> Unit): View {
     val ctx = this

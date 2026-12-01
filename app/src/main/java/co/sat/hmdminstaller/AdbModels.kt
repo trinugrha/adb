@@ -9,7 +9,7 @@ data class ApkItem(val name: String, val file: File) {
 }
 
 /**
- * Status tiga izin com.hmdm.launcher di HP target. Tiap nilai: true = aktif, false = belum aktif,
+ * Status tiga izin com.hmdm.launcher di perangkat target. Tiap nilai: true = aktif, false = belum aktif,
  * null = tidak terbaca (mis. timeout).
  */
 data class HmdmPermissions(
@@ -21,9 +21,9 @@ data class HmdmPermissions(
     val usage: Boolean?
 )
 
-/** Status device owner di HP target. */
+/** Status device owner di perangkat target. */
 sealed class OwnerState {
-    /** Belum terhubung / belum dicek / gagal dicek. */
+    /** Belum terhubung / belum diperiksa / gagal diperiksa. */
     object Unknown : OwnerState()
     /** Tidak ada device owner. */
     object None : OwnerState()

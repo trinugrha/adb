@@ -21,11 +21,11 @@ import kotlin.math.sin
 
 /**
  * Kartu "sedang memproses" yang melayang di bawah layar selama [MainActivity] sibuk
- * (connect, pair, install, set owner, menyalin APK, dll).
+ * (connect, pair, install, set owner, menyalin APK, dan lain-lain).
  *
  * Lebar kartu menyesuaikan isi teks (maks 320dp), diletakkan di tengah.
  * Isi kartu: spinner dua busur, teks status, dan stopwatch.
- * Tidak memblokir sentuhan, jadi log tetap bisa digulir; tombol sudah dimatikan oleh setBusy().
+ * Tidak memblokir sentuhan, sehingga log tetap dapat digulir; tombol sudah dinonaktifkan oleh setBusy().
  */
 class LoadingOverlay(private val activity: Activity) {
 

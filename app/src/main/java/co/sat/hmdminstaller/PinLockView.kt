@@ -24,7 +24,7 @@ import com.google.android.material.button.MaterialButton
 
 /**
  * Layar login PIN (overlay penuh) di atas MainActivity: kartu putih di atas latar redup,
- * 4 kotak PIN, "Tampilkan PIN", dan tombol "Masuk". Dibuat lewat kode agar koneksi ADB
+ * 4 kotak PIN, "Tampilkan PIN", dan tombol "Masuk". Dibuat melalui kode agar koneksi ADB
  * yang berjalan di MainActivity tidak ikut terputus.
  */
 class PinLockView(
@@ -67,7 +67,7 @@ class PinLockView(
     private fun color(id: Int) = context.colorOf(id)
 
     init {
-        isClickable = true            // telan semua sentuhan agar layar di bawahnya tidak bisa disentuh
+        isClickable = true            // telan semua sentuhan agar layar di bawahnya tidak dapat disentuh
         isFocusable = false
         setBackgroundColor(color(R.color.scrim))   // latar redup (isi aplikasi tidak terbaca)
 

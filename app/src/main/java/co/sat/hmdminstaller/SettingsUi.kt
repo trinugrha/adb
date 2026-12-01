@@ -32,7 +32,7 @@ internal fun TextView.setTextSizeRes(@DimenRes id: Int) =
 internal fun Context.colorOf(@ColorRes id: Int): Int = ContextCompat.getColor(this, id)
 
 /**
- * Pembuat komponen untuk dialog pengaturan (Model Perangkat, Aplikasi dan Versi) dan daftar yang dibuat lewat kode.
+ * Pembuat komponen untuk dialog pengaturan (Model Perangkat, Aplikasi dan Versi) dan daftar yang dibuat melalui kode.
  * Warna dan ukuran diambil dari resource supaya sama dengan layar utama.
  */
 internal class SettingsUi(private val ctx: Context) {
@@ -132,7 +132,7 @@ internal class SettingsUi(private val ctx: Context) {
 
     /**
      * Satu baris daftar: judul + lencana di kiri, tombol aksi di kanan.
-     * [badgeMuted] true = lencana abu-abu (mis. "tanpa cek versi"), false = lencana aksen.
+     * [badgeMuted] true = lencana abu-abu (mis. "tanpa pemeriksaan versi"), false = lencana aksen.
      */
     fun itemCard(title: String, badge: String, badgeMuted: Boolean, vararg actions: View): LinearLayout {
         val name = label(title, bold = true, size = R.dimen.text_body, color = cText).apply {
@@ -212,7 +212,7 @@ internal class SettingsUi(private val ctx: Context) {
         return Segment(row, refresh)
     }
 
-    /** Badan dialog pengaturan: jenis perangkat, tombol tambah, tombol Export/Import, lalu [list]. */
+    /** Badan dialog pengaturan: jenis perangkat, tombol tambah, tombol Export/Import, kemudian [list]. */
     fun body(typeRow: View, btnAdd: View, btnExport: View, btnImport: View, list: View): LinearLayout {
         val h = ctx.px(R.dimen.control_height)
         val io = LinearLayout(ctx).apply {

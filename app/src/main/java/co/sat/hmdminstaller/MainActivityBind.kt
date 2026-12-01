@@ -30,7 +30,7 @@ internal fun MainActivity.bindViews() {
     txtTcpip = findViewById(R.id.txtTcpip)
     appsPill = findViewById(R.id.appsPill)
     btnRefreshInfo = findViewById(R.id.btnRefreshInfo)
-    // Jenis perangkat dipilih otomatis dari model HP target (tidak ada tombol pilih lagi).
+    // Jenis perangkat dipilih otomatis dari model perangkat target (tidak ada tombol pilih kembali).
     deviceType = uiPrefs.getString(PREF_DEVICE_TYPE, "POS")?.takeIf { it in DeviceCatalog.DEVICE_PACKAGES } ?: "POS"
     txtModel = findViewById(R.id.txtModel)
     appsDot = findViewById(R.id.appsDot)
@@ -42,7 +42,7 @@ internal fun MainActivity.bindViews() {
     loading = LoadingOverlay(this)
 }
 
-/** Kelompokkan tombol: semua tombol, yang butuh koneksi, dan yang dimatikan saat sudah terhubung. */
+/** Kelompokkan tombol: semua tombol, yang butuh koneksi, dan yang dinonaktifkan saat sudah terhubung. */
 internal fun MainActivity.bindButtonGroups() {
     val btnPair = button(R.id.btnPair)
     val btnPairQr = button(R.id.btnPairQr)

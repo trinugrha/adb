@@ -23,16 +23,16 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
 /**
- * Jembatan ADB lewat kabel USB (USB debugging).
+ * Jembatan ADB melalui kabel USB (USB debugging).
  *
- * HP ini bertindak sebagai USB host (kabel OTG). Paket ADB dari library (otentikasi RSA, shell, install)
- * dikirim lewat soket TCP loopback 127.0.0.1:<port>, lalu jembatan ini meneruskannya apa adanya ke
- * endpoint bulk USB milik HP target (dan sebaliknya). Dengan begitu seluruh logika ADB yang sudah ada
- * (pair/connect/install/set-device-owner) dipakai ulang tanpa perubahan.
+ * Perangkat ini bertindak sebagai USB host (kabel OTG). Paket ADB dari library (otentikasi RSA, shell, install)
+ * dikirim melalui soket TCP loopback 127.0.0.1:<port>, kemudian jembatan ini meneruskannya apa adanya ke
+ * endpoint bulk USB milik perangkat target (dan sebaliknya). Dengan begitu seluruh logika ADB yang sudah ada
+ * (pair/connect/install/set-device-owner) digunakan ulang tanpa perubahan.
  */
 class UsbAdbBridge(context: Context) {
 
-    /** HP target yang terdeteksi di port USB dan menyediakan interface ADB. */
+    /** Perangkat target yang terdeteksi di port USB dan menyediakan interface ADB. */
     data class Target(val device: UsbDevice, val label: String)
 
     private val appContext = context.applicationContext
@@ -59,15 +59,15 @@ class UsbAdbBridge(context: Context) {
     @Volatile var sendZlp = false
 
     /**
-     * Port TCP loopback jembatan yang sedang berjalan, atau -1 bila mati. Dipakai AdbController untuk mengenali
-     * connect ke jembatan ini (dan hanya itu) lalu memanggil [armNextConnection] tepat sebelum connect.
+     * Port TCP loopback jembatan yang sedang berjalan, atau -1 bila nonaktif. Dipakai AdbController untuk mengenali
+     * connect ke jembatan ini (dan hanya itu) kemudian memanggil [armNextConnection] tepat sebelum connect.
      */
     @Volatile var localPort: Int = -1
         private set
 
     /**
      * Batas waktu sampai koneksi loopback berikutnya boleh diterima (jam monoton), 0 = tidak ada koneksi yang
-     * ditunggu. Port loopback bisa dicapai aplikasi lain di HP ini; tanpa ini aplikasi mana pun bisa menyambung
+     * ditunggu. Port loopback dapat dicapai aplikasi lain di perangkat ini; tanpa ini aplikasi mana pun dapat menyambung
      * dan menggantikan sesi ADB yang sedang aktif. Sekarang koneksi hanya diterima bila aplikasi ini sendiri
      * baru saja menyiapkannya, dan satu izin hanya berlaku untuk satu koneksi.
      */
@@ -78,7 +78,7 @@ class UsbAdbBridge(context: Context) {
         armedUntil.set(SystemClock.elapsedRealtime() + windowMs)
     }
 
-    /** true bila ada izin yang masih berlaku; izin langsung dihabiskan (sekali pakai). */
+    /** true bila ada izin yang masih berlaku; izin langsung dihabiskan (sekali gunakan). */
     private fun consumeArm(): Boolean {
         val until = armedUntil.getAndSet(0L)
         return until != 0L && SystemClock.elapsedRealtime() <= until
@@ -89,10 +89,10 @@ class UsbAdbBridge(context: Context) {
     @Volatile private var lastUp = "-"
     @Volatile private var lastDown = "-"
 
-    /** Nol-kan penghitung paket (dipanggil sebelum tiap install). */
+    /** Nol-kan penghitung paket (dipanggil sebelum setiap install). */
     fun resetStats() { upCount.set(0); downCount.set(0); lastUp = "-"; lastDown = "-" }
 
-    /** Ringkasan lalu lintas jembatan sejak resetStats(), untuk diagnosis saat macet. */
+    /** Ringkasan kemudian lintas jembatan sejak resetStats(), untuk diagnosis saat macet. */
     fun stats(): String =
         "ke target ${upCount.get()} paket (terakhir $lastUp), dari target ${downCount.get()} paket (terakhir $lastDown)"
 
@@ -156,8 +156,8 @@ class UsbAdbBridge(context: Context) {
     }
 
     /**
-     * Buka perangkat USB dan nyalakan jembatan.
-     * @return port TCP loopback yang bisa dipakai library ADB (connect 127.0.0.1:port).
+     * Buka perangkat USB dan aktifkan jembatan.
+     * @return port TCP loopback yang dapat digunakan library ADB (connect 127.0.0.1:port).
      */
     @Synchronized
     fun start(d: UsbDevice): Int {
@@ -173,10 +173,10 @@ class UsbAdbBridge(context: Context) {
         }
         if (inEp == null || outEp == null) throw IllegalStateException("Jalur bulk USB tidak lengkap")
         val c = usb.openDevice(d)
-            ?: throw IllegalStateException("Perangkat USB tidak bisa dibuka, izin belum diberikan")
+            ?: throw IllegalStateException("Perangkat USB tidak dapat dibuka, izin belum diberikan")
         if (!c.claimInterface(itf, true)) {
             c.close()
-            throw IllegalStateException("Antarmuka ADB tidak bisa diambil, mungkin dipakai aplikasi lain")
+            throw IllegalStateException("Antarmuka ADB tidak dapat diambil, mungkin digunakan aplikasi lain")
         }
         conn = c
         iface = itf
@@ -222,7 +222,7 @@ class UsbAdbBridge(context: Context) {
     }
 
     // Satu koneksi TCP dilayani sekali waktu; koneksi baru (mis. sambung ulang) menggantikan yang lama.
-    // Pompa lama harus benar-benar berhenti dulu: bila tidak, ia ikut membaca endpoint USB dan "mencuri"
+    // Pompa lama harus benar-benar berhenti terlebih dahulu: bila tidak, ia ikut membaca endpoint USB dan "mencuri"
     // paket jawaban (CNXN/AUTH) yang seharusnya untuk sesi baru, sehingga handshake macet.
     private fun acceptLoop(ss: ServerSocket) {
         while (running) {
@@ -247,7 +247,7 @@ class UsbAdbBridge(context: Context) {
         }
     }
 
-    /** Buang paket sisa sesi sebelumnya di endpoint IN (sesi baru belum mengirim apa pun, jadi semuanya basi). */
+    /** Buang paket sisa sesi sebelumnya di endpoint IN (sesi baru belum mengirim apa pun, sehingga semuanya basi). */
     private fun drainStale() {
         val c = conn ?: return
         val ep = epIn ?: return
@@ -272,7 +272,7 @@ class UsbAdbBridge(context: Context) {
         while (off < len) {
             val n = minOf(CHUNK, len - off)
             val r = c.bulkTransfer(ep, buf, off, n, 5000)
-            if (r < 0) throw java.io.IOException("Tidak bisa menulis ke USB")
+            if (r < 0) throw java.io.IOException("Tidak dapat menulis ke USB")
             off += r
         }
     }
@@ -299,8 +299,8 @@ class UsbAdbBridge(context: Context) {
             val n = minOf(CHUNK, len - off)
             val r = c.bulkTransfer(ep, buf, off, n, 250)
             if (r > 0) { off += r; idleSince = System.currentTimeMillis(); continue }
-            // r < 0: timeout atau error. Perangkat dicabut = berhenti.
-            if (!deviceAttached()) throw java.io.IOException("Kabel USB dicabut")
+            // r < 0: timeout atau error. Perangkat dilepas = berhenti.
+            if (!deviceAttached()) throw java.io.IOException("Kabel USB dilepas")
             val waitingForHeaderStart = off == 0 && idleOk
             if (!waitingForHeaderStart && System.currentTimeMillis() - idleSince > 15_000) {
                 throw java.io.IOException("Waktu habis saat membaca USB")

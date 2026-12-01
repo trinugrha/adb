@@ -34,7 +34,7 @@ internal fun MainActivity.showLock() {
 /** Sisa waktu sesi (ms) sebelum aplikasi terkunci otomatis. Hitung mundur dimulai saat login dan TIDAK direset oleh sentuhan layar. */
 internal fun MainActivity.sessionRemainingMs() = session.remainingMs()
 
-/** Dipanggil tiap detik dari pemantau. Saat operasi (install dll) berjalan, timer DITAHAN (pause) di sisa waktu terakhir, tidak direset. */
+/** Dipanggil setiap detik dari pemantau. Saat operasi (install dan lain-lain) berjalan, timer DITAHAN (pause) di sisa waktu terakhir, tidak direset. */
 internal fun MainActivity.updateSessionTimer() {
     if (lockView != null) return
     session.tick(busy)
@@ -57,13 +57,13 @@ internal fun MainActivity.removeLock() {
 
 // ---------- Status koneksi live ----------
 
-/** Jalan di thread pemantau tiap 1 detik. */
+/** Jalan di thread pemantau setiap 1 detik. */
 internal fun MainActivity.pollConnection() {
     quietly {
         val wasBusy = busy
         var alive = adb.syncConnected()
         var cableGone = false
-        // Kabel USB dicabut: terdeteksi seketika (tanpa menunggu probe 3x gagal).
+        // Kabel USB dilepas: terdeteksi seketika (tanpa menunggu probe 3x gagal).
         if (!wasBusy && adb.usbCableGone) {
             adb.dropUsb()
             alive = false
@@ -71,14 +71,14 @@ internal fun MainActivity.pollConnection() {
             probeFails = 0
         }
         val now = System.currentTimeMillis()
-        // Probe sungguhan tiap ±10 detik (hanya saat tidak ada operasi lain) untuk mendeteksi koneksi mati diam-diam.
+        // Probe sungguhan setiap ±10 detik (hanya saat tidak ada operasi lain) untuk mendeteksi koneksi nonaktif diam-diam.
         if (alive && !wasBusy && now - lastProbe >= 10_000) {
             lastProbe = now
-            // Cek busy lagi di dalam lock: worker menunggu lock yang sama sebelum mulai bekerja.
+            // Periksa busy kembali di dalam lock: worker menunggu lock yang sama sebelum mulai bekerja.
             synchronized(adb.probeLock) {
                 if (!busy) {
                     alive = adb.probe()
-                    // Toleransi: HP target yang sibuk (dexopt/verifikasi APK) bisa telat membalas; putus baru
+                    // Toleransi: perangkat target yang sibuk (dexopt/verifikasi APK) dapat telat membalas; putus baru
                     // dinyatakan setelah 3x gagal beruntun.
                     if (alive) probeFails = 0 else {
                         val n = ++probeFails
@@ -95,9 +95,9 @@ internal fun MainActivity.applyLiveState(alive: Boolean, polledWhileBusy: Boolea
     if (isFinishing) return
     updateSessionTimer()
     val addr = target.connectedAddr
-    // Saat operasi berjalan (mis. connect/install) jangan simpulkan putus: hasilnya bisa basi.
+    // Saat operasi berjalan (mis. connect/install) jangan simpulkan putus: hasilnya dapat basi.
     if (addr != null && !alive && !polledWhileBusy && !busy) {
-        val cause = if (cableGone) " karena kabel USB dicabut" else ""
+        val cause = if (cableGone) " karena kabel USB dilepas" else ""
         log(LogLevel.ERR, "Koneksi ke $addr terputus$cause · ${Fmt.clock(System.currentTimeMillis())}")
         adb.lastDropReason.takeIf { it.isNotEmpty() }?.let { log(LogLevel.DETAIL, "Penyebab: $it") }
         adb.lastDropDetail.takeIf { it.isNotEmpty() }?.let { log(LogLevel.DETAIL, it) }
@@ -108,7 +108,7 @@ internal fun MainActivity.applyLiveState(alive: Boolean, polledWhileBusy: Boolea
             "Koneksi Terputus",
             "Koneksi ke $addr terputus$cause." +
                 reasonBullet +
-                "\n\nLangkah berikutnya: jika ingin menyambung lagi, gunakan ${AdbMessages.HOW_TO_CONNECT}." +
+                "\n\nLangkah berikutnya: jika ingin menyambung kembali, gunakan ${AdbMessages.HOW_TO_CONNECT}." +
                 "\n\n${AdbMessages.SEE_LOG}"
         )
         showUsbDevice(null)

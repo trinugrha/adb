@@ -18,7 +18,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 // ---------- Pair dengan QR ----------
 
-/** Tampilkan QR; HP target memindainya, lalu aplikasi menemukan layanan pairing via mDNS dan pair + connect otomatis. */
+/** Tampilkan QR; perangkat target memindainya, kemudian aplikasi menemukan layanan pairing via mDNS dan pair + connect otomatis. */
 internal fun MainActivity.showQrPairing() {
     if (busy) return
     val session = AdbDiscovery.newQrSession()
@@ -29,7 +29,7 @@ internal fun MainActivity.showQrPairing() {
         layoutParams = LinearLayout.LayoutParams(size, size).apply { gravity = Gravity.CENTER_HORIZONTAL }
     }
     val hint2 = TextView(this).apply {
-        text = "Pastikan kedua HP memakai Wi-Fi yang sama."
+        text = "Pastikan kedua perangkat menggunakan Wi-Fi yang sama."
         setTextSizeRes(R.dimen.text_body)
         gravity = Gravity.CENTER
         setLineSpacing(0f, 1.3f)
@@ -47,7 +47,7 @@ internal fun MainActivity.showQrPairing() {
     }
     val dialog = showPopup(
         "Scan QR untuk Pair",
-        "Di HP target, buka Opsi Developer › Wireless debugging › Pair device with QR code, lalu arahkan kamera ke QR ini.",
+        "Di perangkat target, buka Opsi Developer › Wireless debugging › Pair device with QR code, kemudian arahkan kamera ke QR ini.",
         icon = R.drawable.ic_wifi, content = box, positive = null, negative = getString(R.string.action_cancel),
         onDismiss = { cancel.set(true) }
     )
@@ -63,7 +63,7 @@ internal fun MainActivity.showQrPairing() {
                 log(
                     LogLevel.ERR,
                     "${RunTitle.PAIR_QR} gagal: ${AdbMessages.qrPairTimeout(QR_PAIR_TIMEOUT_MS / 1000)}. " +
-                        "Pastikan kedua HP memakai Wi-Fi yang sama, lalu coba lagi"
+                        "Pastikan kedua perangkat menggunakan Wi-Fi yang sama, kemudian coba kembali"
                 )
                 logEnd(RunTitle.PAIR_QR, false, shownAt)
                 showConnProblem(
@@ -90,8 +90,8 @@ internal fun MainActivity.showQrPairing() {
 
 internal fun MainActivity.doPairQr(f: AdbDiscovery.Found, password: String): Boolean {
     if (!doPair(f.addr, password, showNext = false)) return false
-    // Setelah pair, cari port connect HP yang sama lalu sambung otomatis.
-    // Beri waktu adbd di HP target siap menerima koneksi TLS setelah pairing.
+    // Setelah pair, cari port connect perangkat yang sama kemudian sambung otomatis.
+    // Beri waktu adbd di perangkat target siap menerima koneksi TLS setelah pairing.
     try { Thread.sleep(2_000) } catch (e: InterruptedException) { }
     val ca = adb.findConnectAddr(f.host)
     if (ca == null) {
@@ -107,19 +107,19 @@ internal fun MainActivity.doPairQr(f: AdbDiscovery.Found, password: String): Boo
 
 // ---------- Langkah (jalan di thread kerja) ----------
 
-/** [showNext] false untuk Pair dengan QR: connect dilanjutkan otomatis, jadi petunjuk "Berikutnya" tidak perlu. */
+/** [showNext] false untuk Pair dengan QR: connect dilanjutkan otomatis, sehingga petunjuk "Berikutnya" tidak perlu. */
 internal fun MainActivity.doPair(addr: String, code: String, showNext: Boolean = true): Boolean {
     val ok = adb.pair(addr, code)
     if (ok) {
-        // Pairing berhasil: IP connect otomatis diisi sama dengan IP pairing (HP target sama).
-        // Port connect berbeda dari port pairing, jadi hanya IP yang diisi; port diisi manual.
+        // Pairing berhasil: IP connect otomatis diisi sama dengan IP pairing (perangkat target sama).
+        // Port connect berbeda dari port pairing, sehingga hanya IP yang diisi; port diisi manual.
         val pairIp = addr.substringBeforeLast(':').trim()
         runOnUiThread {
             if (pairIp.isNotEmpty()) edtConnIp.setText(pairIp)
             if (showNext && pairIp.isNotEmpty()) {
                 log(LogLevel.STEP, "IP untuk Connect sudah diisi otomatis: $pairIp")
                 log(LogLevel.STEP, "Berikutnya: ${AdbMessages.NEXT_AFTER_PAIR}")
-                // Arahkan input ke kolom port Connect dan buka keyboard, supaya port bisa langsung diketik.
+                // Arahkan input ke kolom port Connect dan buka keyboard, supaya port dapat langsung diketik.
                 edtConnPort.requestFocus()
                 edtConnPort.postDelayed({
                     (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager)
@@ -165,7 +165,7 @@ internal fun MainActivity.doConnectUsb(t: UsbAdbBridge.Target): Boolean {
     return label != null
 }
 
-/** Catat sambungan baru ke [label] lalu baca status awal HP target (panggil dari thread kerja). */
+/** Catat sambungan baru ke [label] kemudian baca status awal perangkat target (panggil dari thread kerja). */
 internal fun MainActivity.markConnected(label: String) {
     target.connectedAddr = label
     target.connectedSince = System.currentTimeMillis()
@@ -177,7 +177,7 @@ internal fun MainActivity.markConnected(label: String) {
     updateOwner()
 }
 
-/** Cek ulang device owner di HP target (panggil dari thread kerja). */
+/** Periksa ulang device owner di perangkat target (panggil dari thread kerja). */
 internal fun MainActivity.updateOwner() {
     target.ownerState = adb.queryDeviceOwner()
     // Informasi Status (launcher default, instalasi aplikasi, izin) sengaja TIDAK dibaca di sini:
@@ -188,9 +188,9 @@ internal fun MainActivity.updateOwner() {
     runOnUiThread { refreshHeader() }
 }
 
-/** `adb tcpip 5555`: adbd di HP target restart dalam mode TCP, sesi USB ini otomatis putus. */
+/** `adb tcpip 5555`: adbd di perangkat target restart dalam mode TCP, sesi USB ini otomatis putus. */
 internal fun MainActivity.doEnableTcpip(): Boolean {
-    // Bila TCP/IP sudah aktif di HP target, sesi USB dibiarkan tetap tersambung (tidak ada yang diubah).
+    // Bila TCP/IP sudah aktif di perangkat target, sesi USB dibiarkan tetap tersambung (tidak ada yang diubah).
     val already = adb.queryTcpipActive() == true
     val ok = adb.enableTcpip()
     if (ok && already) { target.tcpipActive = true; runOnUiThread { refreshHeader() }; return true }
@@ -199,7 +199,7 @@ internal fun MainActivity.doEnableTcpip(): Boolean {
     return ok
 }
 
-/** Lupakan sambungan dan semua status yang pernah dibaca dari HP target (koneksi putus atau gagal). */
+/** Lupakan sambungan dan semua status yang pernah dibaca dari perangkat target (koneksi putus atau gagal). */
 internal fun MainActivity.forgetTarget() = target.reset()
 
 internal fun MainActivity.doDisconnect(): Boolean {

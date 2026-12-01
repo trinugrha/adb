@@ -6,13 +6,13 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Daftar aplikasi dan versi yang diharapkan per jenis perangkat, bisa diubah lewat tombol Setting
+ * Daftar aplikasi dan versi yang diharapkan per jenis perangkat, dapat diubah melalui tombol Setting
  * tanpa build ulang.
  *
  * Nilai bawaan ada di [DeviceCatalog.DEVICE_PACKAGES] dan [DeviceCatalog.EXPECTED_VERSIONS].
  * - Daftar aplikasi: bila pengguna mengubah (tambah/hapus), seluruh daftar jenis itu disimpan sebagai override.
- * - Versi: override per (jenis, paket). Override kosong ("") berarti paket itu hanya dicek terpasang.
- * Tanpa override, nilai bawaan dipakai.
+ * - Versi: override per (jenis, paket). Override kosong ("") berarti paket itu hanya diperiksa terpasang.
+ * Tanpa override, nilai bawaan digunakan.
  */
 object VersionStore {
 

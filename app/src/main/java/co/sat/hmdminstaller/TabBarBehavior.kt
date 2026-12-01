@@ -59,7 +59,7 @@ internal class TabBarBehavior(
         activity.findViewById<View>(R.id.tabBar).translationY = kbOffset + hideOffset
     }
 
-    /** Kembalikan posisi tab ke dasar layar (mis. setelah layar HP dibuka kembali). */
+    /** Kembalikan posisi tab ke dasar layar (mis. setelah layar perangkat dibuka kembali). */
     fun resetKeyboardOffset() {
         kbOffset = 0f
         applyOffset()
@@ -103,7 +103,7 @@ internal class TabBarBehavior(
             applyOffset()
         }
 
-        // Tab melayang ikut sembunyi saat isi digulir ke bawah, dan muncul lagi saat digulir ke atas.
+        // Tab melayang ikut sembunyi saat isi digulir ke bawah, dan muncul kembali saat digulir ke atas.
         val density = activity.resources.displayMetrics.density
         val slop = 4 * density
         var acc = 0f
@@ -142,7 +142,7 @@ internal class TabBarBehavior(
         val visible = ViewCompat.getRootWindowInsets(window.decorView)
             ?.isVisible(WindowInsetsCompat.Type.ime()) ?: false
         if (!visible) return
-        // Tanpa fokus (mis. kolom input sudah disembunyikan), tetap tutup lewat token jendela.
+        // Tanpa fokus (mis. kolom input sudah disembunyikan), tetap tutup melalui token jendela.
         val focus = activity.currentFocus
         (activity.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager)
             .hideSoftInputFromWindow((focus ?: window.decorView).windowToken, 0)

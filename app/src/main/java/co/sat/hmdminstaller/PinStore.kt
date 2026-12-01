@@ -13,14 +13,14 @@ import javax.crypto.spec.PBEKeySpec
 
 /**
  * Penyimpanan PIN: yang disimpan hanya hash PBKDF2-HMAC-SHA256 + salt acak (bukan PIN asli).
- * Salah PIN 5x berturut-turut → terkunci sementara; makin sering makin lama (30 dtk, 1 mnt, 2 mnt ... maks 15 mnt).
+ * Salah PIN 5x berturut-turut → terkunci sementara; makin sering makin lama (30 detik, 1 menit, 2 menit ... maks 15 menit).
  */
 class PinStore(context: Context) {
 
     private val sp = context.applicationContext.getSharedPreferences("pin_store", Context.MODE_PRIVATE)
     private val resolver = context.applicationContext.contentResolver
 
-    /** Penghitung boot HP (tidak berubah selama proses hidup). -1 bila tidak terbaca. */
+    /** Penghitung boot perangkat (tidak berubah selama proses hidup). -1 bila tidak terbaca. */
     private val bootCount: Int by lazy {
         try { Settings.Global.getInt(resolver, Settings.Global.BOOT_COUNT, -1) } catch (e: Throwable) { -1 }
     }
@@ -56,7 +56,7 @@ class PinStore(context: Context) {
 
     /**
      * Sisa waktu terkunci (ms); 0 bila tidak sedang terkunci. Dihitung dengan jam monoton (elapsedRealtime) selama
-     * HP belum reboot, jadi mengubah jam sistem tidak berpengaruh. Setelah reboot (jam monoton mulai dari nol) dipakai
+     * Perangkat belum reboot, sehingga mengubah jam sistem tidak berpengaruh. Setelah reboot (jam monoton mulai dari nol) digunakan
      * jam dinding, dibatasi [MAX_LOCK_MS].
      */
     fun lockRemainingMs(): Long {
@@ -67,9 +67,9 @@ class PinStore(context: Context) {
         if (bootCount == -1) {
             return (sp.getLong(K_LOCK_WALL, 0L) - System.currentTimeMillis()).coerceIn(0L, MAX_LOCK_MS)
         }
-        // HP sudah reboot sejak kunci dipasang: jam monoton mulai dari nol dan jam dinding bisa diubah orang, jadi
+        // Perangkat sudah reboot sejak kunci dipasang: jam monoton mulai dari nol dan jam dinding dapat diubah orang, jadi
         // kunci TIDAK dipercepat. Lama kunci semula diulang penuh dari sekarang (hitungan monoton baru).
-        // Kunci yang sudah habis sebelum reboot sudah dihapus di bawah, jadi tidak ikut terulang.
+        // Kunci yang sudah habis sebelum reboot sudah dihapus di bawah, sehingga tidak ikut terulang.
         if (sp.getInt(K_LOCK_BOOT, -2) != bootCount) {
             val ms = sp.getLong(K_LOCK_MS, MAX_LOCK_MS).coerceIn(BASE_LOCK_MS, MAX_LOCK_MS)
             sp.edit().putLong(K_LOCK_RT, now + ms).putInt(K_LOCK_BOOT, bootCount).apply()
@@ -121,8 +121,8 @@ class PinStore(context: Context) {
     companion object {
         const val PIN_LENGTH = 4
         /**
-         * PIN awal, hanya dipakai saat PIN belum pernah dibuat. Mengubah nilai ini tidak berpengaruh di HP yang sudah
-         * pernah membuka aplikasi (uninstall dulu).
+         * PIN awal, hanya digunakan saat PIN belum pernah dibuat. Mengubah nilai ini tidak berpengaruh di perangkat yang sudah
+         * pernah membuka aplikasi (uninstall terlebih dahulu).
          */
         const val DEFAULT_PIN = "4321"
         private const val MAX_TRIES = 5

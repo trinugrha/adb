@@ -33,7 +33,7 @@ internal class ApkStore(context: Context) {
     /** Hanya membaca cache (aman di UI thread); cache diisi di thread latar oleh [packageName]. */
     fun cachedPackage(item: ApkItem): String? = pkgCache[key(item.file)]
 
-    /** Nama file dari [uri]; bila tidak terbaca dipakai nama sementara. */
+    /** Nama file dari [uri]; bila tidak terbaca digunakan nama sementara. */
     fun displayName(uri: Uri): String {
         var name = "file-${System.currentTimeMillis()}.apk"
         try {
@@ -50,7 +50,7 @@ internal class ApkStore(context: Context) {
         val dir = appContext.pickedApksDir().apply { mkdirs() }
         val f = File(dir, name)
         return try {
-            val input = appContext.contentResolver.openInputStream(uri) ?: throw IOException("tidak bisa membuka file")
+            val input = appContext.contentResolver.openInputStream(uri) ?: throw IOException("tidak dapat membuka file")
             input.use { i -> f.outputStream().use { o -> i.copyTo(o) } }
             ApkItem(name, f)
         } catch (e: Exception) {
@@ -60,7 +60,7 @@ internal class ApkStore(context: Context) {
         }
     }
 
-    /** APK yang sudah disalin ke cache sebelumnya (mis. setelah proses aplikasi dimatikan sistem), urut nama. */
+    /** APK yang sudah disalin ke cache sebelumnya (mis. setelah proses aplikasi dinonaktifkan sistem), urut nama. */
     fun restore(): List<ApkItem> {
         val files = appContext.pickedApksDir()
             .listFiles { f -> f.isFile && f.name.endsWith(".apk", ignoreCase = true) } ?: return emptyList()

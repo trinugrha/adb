@@ -34,10 +34,10 @@ fun View.setAvailable(enabled: Boolean, dimAlpha: Float = 0.4f) {
     alpha = if (enabled) 1f else dimAlpha
 }
 
-/** Nama paket Android yang sah: segmen dipisah titik, tiap segmen diawali huruf, minimal dua segmen. */
+/** Nama paket Android yang sah: segmen dipisah titik, setiap segmen diawali huruf, minimal dua segmen. */
 private val PACKAGE_NAME_REGEX = Regex("^[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+$")
 
-/** Satu-satunya validator nama paket. Nama paket disambung ke perintah shell, jadi selalu validasi lewat ini. */
+/** Satu-satunya validator nama paket. Nama paket disambung ke perintah shell, sehingga selalu validasi melalui ini. */
 fun isValidPackageName(s: String): Boolean = PACKAGE_NAME_REGEX.matches(s)
 
 /** Buang spasi di tepi, entri kosong, dan duplikat (urutan kemunculan pertama dipertahankan). */

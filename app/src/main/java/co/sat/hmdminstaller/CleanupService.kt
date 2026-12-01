@@ -7,7 +7,7 @@ import android.os.IBinder
 /**
  * Service ringan (non-foreground) yang hanya menunggu aplikasi digeser dari recent apps.
  * Saat itu terjadi: putuskan koneksi ADB dan hapus daftar APK yang dipilih.
- * Dijalankan dari MainActivity, jadi berlaku juga ketika belum terhubung ke device.
+ * Dijalankan dari MainActivity, sehingga berlaku juga ketika belum terhubung ke device.
  */
 class CleanupService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_NOT_STICKY

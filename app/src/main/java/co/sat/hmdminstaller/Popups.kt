@@ -11,18 +11,18 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import com.google.android.material.button.MaterialButton
 
-/* Popup seragam aplikasi (layout dialog_popup), dipisah dari MainActivity; dipakai sebagai fungsi ekstensi MainActivity. */
+/* Popup seragam aplikasi (layout dialog_popup), dipisah dari MainActivity; digunakan sebagai fungsi ekstensi MainActivity. */
 
 /** Warna ikon dan lencana popup: NAVY = netral/berhasil, DANGER = gagal/berbahaya. */
 internal enum class PopupTone { NAVY, DANGER }
 
 /**
- * Satu-satunya bentuk popup di aplikasi (layout dialog_popup): ikon bulat, judul di tengah, isi, lalu tombol.
- * Semua popup (hasil, konfirmasi, pilihan, form, QR, pengaturan) lewat sini supaya tampilannya seragam.
+ * Satu-satunya bentuk popup di aplikasi (layout dialog_popup): ikon bulat, judul di tengah, isi, kemudian tombol.
+ * Semua popup (hasil, konfirmasi, pilihan, form, QR, pengaturan) melalui sini supaya tampilannya seragam.
  * [tone] NAVY = netral/berhasil, DANGER = gagal/berbahaya. Tombol positif selalu navy.
  * [positive] null = tanpa tombol positif; [negative] null = tanpa tombol Batal.
  * [onPositive] mengembalikan true untuk menutup popup, false untuk tetap terbuka (mis. isian belum valid).
- * [ownScroll] true bila [content] sudah punya ScrollView sendiri (tidak dibungkus ScrollView popup lagi).
+ * [ownScroll] true bila [content] sudah punya ScrollView sendiri (tidak dibungkus ScrollView popup kembali).
  * [hasInput] true bila [content] berisi kolom ketik (keyboard tidak boleh diblokir).
  */
 internal fun MainActivity.showPopup(
@@ -87,7 +87,7 @@ internal fun MainActivity.showPopup(
     if (negative != null) {
         cancel.visibility = View.VISIBLE
         cancel.text = negative
-        // Tanpa tombol positif, Batal memakai lebar penuh dan tidak perlu jarak kanan.
+        // Tanpa tombol positif, Batal menggunakan lebar penuh dan tidak perlu jarak kanan.
         if (positive == null) (cancel.layoutParams as ViewGroup.MarginLayoutParams).marginEnd = 0
         cancel.setOnClickListener { onNegative?.invoke(); dlg.dismiss() }
     }

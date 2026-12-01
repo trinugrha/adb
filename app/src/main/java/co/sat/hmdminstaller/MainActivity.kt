@@ -78,12 +78,12 @@ class MainActivity : AppCompatActivity() {
     internal lateinit var progress: ProgressBar
     internal lateinit var loading: LoadingOverlay
     internal lateinit var logPanel: LogPanel
-    /** Popup hasil proses yang sedang tampil; diganti (bukan ditumpuk) tiap ada hasil baru. */
+    /** Popup hasil proses yang sedang tampil; diganti (bukan ditumpuk) setiap ada hasil baru. */
     private var connDialog: AlertDialog? = null
     private var lastConnProblem: Triple<String, String, Boolean>? = null
     /** Popup hasil yang tertahan selama layar terkunci PIN; ditampilkan setelah PIN benar. */
     private var pendingConnProblem: Triple<String, String, Boolean>? = null
-    /** Semua popup yang sedang terbuka, supaya bisa ditutup saat layar terkunci. */
+    /** Semua popup yang sedang terbuka, supaya dapat ditutup saat layar terkunci. */
     internal val openPopups = mutableListOf<AlertDialog>()
 
     /** Tutup semua popup yang terbuka (dipanggil saat terkunci). Popup hasil yang masih tampil ditahan untuk nanti. */
@@ -101,9 +101,9 @@ class MainActivity : AppCompatActivity() {
         showConnProblem(p.first, p.second, p.third)
     }
     internal lateinit var buttons: List<MaterialButton>
-    // Tombol yang butuh koneksi ADB aktif: nonaktif (tidak bisa ditekan) selama belum terhubung.
+    // Tombol yang butuh koneksi ADB aktif: nonaktif (tidak dapat ditekan) selama belum terhubung.
     internal lateinit var needsConnection: Set<MaterialButton>
-    /** Tombol yang membuka sambungan baru: mati selama masih ada sambungan aktif (harus Disconnect dulu). */
+    /** Tombol yang membuka sambungan baru: nonaktif selama masih ada sambungan aktif (harus Disconnect terlebih dahulu). */
     internal lateinit var blockedWhenConnected: Set<MaterialButton>
 
     private val worker = Executors.newSingleThreadExecutor()
@@ -115,7 +115,7 @@ class MainActivity : AppCompatActivity() {
     internal var progressRef: ((Int, Int, String, Long, Long) -> Unit)? = null
     internal val apks = mutableListOf<ApkItem>()
     internal lateinit var adb: AdbController
-    /** Status HP target yang sudah dibaca (koneksi, MDM Mode, aplikasi, izin, model). */
+    /** Status perangkat target yang sudah dibaca (koneksi, MDM Mode, aplikasi, izin, model). */
     internal val target = TargetState()
     @Volatile internal var busy = false
     internal var lostAddr: String? = null
@@ -124,7 +124,7 @@ class MainActivity : AppCompatActivity() {
      * dibaca saat kartunya diketuk.
      */
     @Volatile internal var skipInfoRefresh = false
-    /** Jenis perangkat yang dipilih untuk ceklist instalasi: POS / TABLET / PDA (disimpan di preferensi). */
+    /** Jenis perangkat yang dipilih untuk daftar periksa instalasi: POS / TABLET / PDA (disimpan di preferensi). */
     internal var deviceType = "POS"
     internal lateinit var txtModel: TextView
 
@@ -162,10 +162,10 @@ class MainActivity : AppCompatActivity() {
     /** Preferensi UI ringan: jenis perangkat terakhir dan penanda izin notifikasi sudah ditanyakan. */
     internal val uiPrefs get() = getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE)
 
-    /** Ada sambungan ADB aktif ke HP target. */
+    /** Ada sambungan ADB aktif ke perangkat target. */
     internal fun isLinked(): Boolean = target.connectedAddr != null && adb.isConnected
 
-    /** Jalankan [work] lewat [run] dengan Informasi Status (instalasi, default launcher, izin) tidak ikut dibaca otomatis sesudahnya. */
+    /** Jalankan [work] melalui [run] dengan Informasi Status (instalasi, default launcher, izin) tidak ikut dibaca otomatis sesudahnya. */
     internal fun runSkippingInfo(title: String, work: () -> Boolean) = run(title) { skipInfoRefresh = true; work() }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -190,7 +190,7 @@ class MainActivity : AppCompatActivity() {
         setupLogButtons()
         setupPin()
 
-        // savedInstanceState != null = Activity dibuat ulang setelah proses dimatikan sistem (pengguna kembali dari
+        // savedInstanceState != null = Activity dibuat ulang setelah proses dinonaktifkan sistem (pengguna kembali dari
         // recent apps): daftar APK dipulihkan. null = aplikasi dibuka baru (mis. setelah digeser dari recent apps atau
         // Keluar): sisa APK dibuang, karena CleanupService tidak selalu sempat berjalan (sistem menghentikan service
         // latar yang menganggur).
@@ -208,7 +208,7 @@ class MainActivity : AppCompatActivity() {
         if (lockView == null && !busy && sessionRemainingMs() <= 0) showLock()
         // Pemantau berhenti saat aplikasi di latar belakang; jangan hitung jeda itu sebagai waktu sibuk.
         session.skipGap()
-        // Setelah layar HP dibuka kembali, kembalikan posisi tab ke tempat semula.
+        // Setelah layar perangkat dibuka kembali, kembalikan posisi tab ke tempat semula.
         tabBar.resetKeyboardOffset()
         pollTask?.cancel(false)
         pollTask = poller.scheduleWithFixedDelay({ pollConnection() }, 0, 1, TimeUnit.SECONDS)
@@ -240,7 +240,7 @@ class MainActivity : AppCompatActivity() {
      * diganti agar tidak bertumpuk.
      */
     internal fun showConnProblem(title: String, message: String, ok: Boolean = false) {
-        // Saat terkunci PIN, popup tidak boleh tampil di atas layar kunci (isinya memuat alamat HP target).
+        // Saat terkunci PIN, popup tidak boleh tampil di atas layar kunci (isinya memuat alamat perangkat target).
         // Hasil terbaru ditahan dan ditampilkan setelah PIN benar.
         if (lockView != null) {
             pendingConnProblem = Triple(title, message, ok)
@@ -275,7 +275,7 @@ class MainActivity : AppCompatActivity() {
     internal fun run(title: String, work: () -> Boolean) {
         if (busy) return
         if (adb.opRunning) {
-            log(LogLevel.WARN, "Proses sebelumnya masih berjalan. Tunggu sampai selesai, lalu coba lagi")
+            log(LogLevel.WARN, "Proses sebelumnya masih berjalan. Tunggu sampai selesai, kemudian coba kembali")
             return
         }
         adb.opRunning = true
@@ -287,16 +287,16 @@ class MainActivity : AppCompatActivity() {
         adb.lastInstall = null
         logHead(title, startedAt)
         worker.execute {
-            // Tunggu probe yang sedang berjalan (bila ada) selesai sebelum memakai koneksi.
+            // Tunggu probe yang sedang berjalan (bila ada) selesai sebelum menggunakan koneksi.
             synchronized(adb.probeLock) { }
             var ok = false
             try { ok = work() } catch (e: Throwable) {
                 runOnUiThread {
-                    log(LogLevel.ERR, "$title gagal: terjadi masalah yang penyebabnya belum diketahui. Coba lagi, dan laporkan jika terulang")
+                    log(LogLevel.ERR, "$title gagal: terjadi masalah yang penyebabnya belum diketahui. Coba kembali, dan laporkan jika terulang")
                     log(LogLevel.DETAIL, Fmt.cause(e))
                 }
             }
-            // Perbarui status device owner setelah setiap operasi (install / set owner / dll).
+            // Perbarui status device owner setelah setiap operasi (install / set owner / dan lain-lain).
             // Tepat setelah Connect, Informasi Status (launcher, instalasi, izin) tidak ikut dibaca.
             val skipInfo = skipInfoRefresh
             skipInfoRefresh = false
@@ -345,9 +345,9 @@ class MainActivity : AppCompatActivity() {
         private const val UI_PREFS = "ui_prefs"
         internal const val PREF_DEVICE_TYPE = "device_type"
         internal const val PREF_NOTIF_ASKED = "notif_asked"
-        /** Aplikasi dikunci lagi bila ditinggalkan lebih dari ini (ms). */
+        /** Aplikasi dikunci kembali bila ditinggalkan lebih dari ini (ms). */
         private const val LOCK_TIMEOUT_MS = 30 * 60_000L
-        /** Batas menunggu HP target memindai QR pairing. */
+        /** Batas menunggu perangkat target memindai QR pairing. */
         internal const val QR_PAIR_TIMEOUT_MS = 120_000L
     }
 }

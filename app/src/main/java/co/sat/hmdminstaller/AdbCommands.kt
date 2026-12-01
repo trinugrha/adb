@@ -4,7 +4,7 @@ import co.sat.hmdminstaller.AdbController.Companion.KASPERSKY_PACKAGE
 import co.sat.hmdminstaller.AdbController.Companion.OWNER_COMPONENT
 import co.sat.hmdminstaller.AdbController.Companion.TCPIP_PORT
 
-// Perintah `pm` / `dpm` / `tcpip` satu kali jalan di HP target: MDM Mode (device owner), Kaspersky, dan mode nirkabel.
+// Perintah `pm` / `dpm` / `tcpip` satu kali jalan di perangkat target: MDM Mode (device owner), Kaspersky, dan mode nirkabel.
 
 /** dpm selesai bila satu baris hasil lengkap: Success, atau kegagalan (Error / Exception / Failure). Tanpa ini, kegagalan menunggu timeout. */
 private val DPM_DONE: (String) -> Boolean = { out ->
@@ -47,13 +47,13 @@ fun AdbController.uninstallKaspersky(): Boolean {
     if (!isSuccess(out)) {
         val reason = when {
             out.contains("DELETE_FAILED_DEVICE_POLICY_MANAGER") ->
-                "Kaspersky masih menjadi aplikasi admin di HP target. " +
-                    "Ulangi Langkah 2: buka Pengaturan › Keamanan › Aplikasi admin perangkat › Kaspersky, lalu ketuk \"Nonaktifkan\""
+                "Kaspersky masih menjadi aplikasi admin di perangkat target. " +
+                    "Ulangi Langkah 2: buka Pengaturan › Keamanan › Aplikasi admin perangkat › Kaspersky, kemudian ketuk \"Nonaktifkan\""
             out.contains("DELETE_FAILED_USER_RESTRICTED") || out.contains("OWNER_BLOCKED") ->
-                "HP target sedang dikelola aplikasi lain (MDM atau KES), jadi uninstall diblokir. " +
-                    "Lepaskan HP target dari konsol KES/MDM, lalu coba lagi"
+                "perangkat target sedang dikelola aplikasi lain (MDM atau KES), sehingga uninstall diblokir. " +
+                    "Lepaskan perangkat target dari konsol KES/MDM, kemudian coba kembali"
             out.contains("Unknown package", ignoreCase = true) || out.contains("not installed", ignoreCase = true) ->
-                "Aplikasi Kaspersky sudah tidak ada di HP target"
+                "Aplikasi Kaspersky sudah tidak ada di perangkat target"
             else -> AdbMessages.KASPERSKY_COMMAND_FAILED
         }
         logErr("${RunTitle.UNINSTALL_KASPERSKY} gagal: $reason")
@@ -65,20 +65,20 @@ fun AdbController.uninstallKaspersky(): Boolean {
 }
 
 /**
- * Setara `adb tcpip 5555`: adbd di HP target restart dalam mode TCP di port 5555.
- * Setelah itu sesi USB ini pasti putus, jadi sesi dibersihkan di sini tanpa log error.
+ * Setara `adb tcpip 5555`: adbd di perangkat target restart dalam mode TCP di port 5555.
+ * Setelah itu sesi USB ini pasti putus, sehingga sesi dibersihkan di sini tanpa log error.
  */
 fun AdbController.enableTcpip(): Boolean {
     if (!ensureConnected()) return false
     if (!viaUsb) {
         logErr(
-            "${RunTitle.ENABLE_TCPIP} gagal: mode nirkabel hanya bisa diaktifkan lewat kabel USB. " +
-                "Sambungkan dulu lewat tab \"USB\" (ketuk \"Pilih Perangkat\")"
+            "${RunTitle.ENABLE_TCPIP} gagal: mode nirkabel hanya dapat diaktifkan melalui kabel USB. " +
+                "Sambungkan terlebih dahulu melalui tab \"USB\" (ketuk \"Pilih Perangkat\")"
         )
         return false
     }
     if (queryTcpipActive() == true) {
-        logOk("Mode nirkabel sudah aktif di HP target, jadi tidak perlu diaktifkan lagi")
+        logOk("Mode nirkabel sudah aktif di perangkat target, sehingga tidak perlu diaktifkan kembali")
         return true
     }
     logCmd("adb tcpip $TCPIP_PORT")
@@ -88,13 +88,13 @@ fun AdbController.enableTcpip(): Boolean {
     val failed = out.contains("error", ignoreCase = true) || out.contains("failed", ignoreCase = true)
     val restarted = out.contains("restarting", ignoreCase = true)
     if (failed || (!restarted && out.isNotBlank())) {
-        val reason = "HP target menolak perintah mode nirkabel. Pastikan kabel USB tertancap kuat, lalu coba lagi"
+        val reason = "perangkat target menolak perintah mode nirkabel. Pastikan kabel USB terpasang dengan kuat, kemudian coba kembali"
         logErr("${RunTitle.ENABLE_TCPIP} gagal: $reason")
         logRaw(out, reason)
         return false
     }
-    // Tanpa output = adbd sudah restart dan menutup stream lebih dulu, tetap dianggap berhasil.
-    logOk("Mode nirkabel berhasil diaktifkan (port $TCPIP_PORT). Koneksi lewat kabel USB akan terputus sendiri, itu normal")
+    // Tanpa output = adbd sudah restart dan menutup stream lebih dahulu, tetap dianggap berhasil.
+    logOk("Mode nirkabel berhasil diaktifkan (port $TCPIP_PORT). Koneksi melalui kabel USB akan terputus sendiri, itu normal")
     logStep("Berikutnya: ${AdbMessages.nextAfterTcpip(TCPIP_PORT)}")
     closeSessionAfterTcpip()
     return true

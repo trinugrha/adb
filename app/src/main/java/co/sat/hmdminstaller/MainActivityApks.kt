@@ -25,8 +25,8 @@ internal fun MainActivity.onApksPicked(uris: List<Uri>?) {
     }
     if (skipped > 0) log(LogLevel.WARN, "$skipped file tidak dimasukkan karena bukan file .apk atau sudah ada di daftar")
     if (todo.isEmpty()) return
-    // Penyalinan file (bisa puluhan-ratusan MB) di thread latar. Tandai sibuk selama menyalin: tombol Pasang dan pilih
-    // file mati, jadi daftar tidak dipakai saat APK lama sudah dihapus.
+    // Penyalinan file (dapat puluhan-ratusan MB) di thread latar. Tandai sibuk selama menyalin: tombol Pasang dan pilih
+    // file nonaktif, sehingga daftar tidak digunakan saat APK lama sudah dihapus.
     val old = apks.toList()
     busy = true
     setBusy(true, "Menyalin APK…")
@@ -35,13 +35,13 @@ internal fun MainActivity.onApksPicked(uris: List<Uri>?) {
         var failed = 0
         var unreadable = 0
         try {
-            // Hapus file APK lama dari cache dulu (sebelum menyalin, agar nama yang sama tidak ikut terhapus).
+            // Hapus file APK lama dari cache terlebih dahulu (sebelum menyalin, agar nama yang sama tidak ikut terhapus).
             old.forEach { it.file.delete() }
             todo.forEach { (uri, name) ->
                 val item = copyToCache(uri, name)
                 if (item == null) failed++ else items.add(item)
             }
-            // Baca nama paket tiap APK di thread latar, supaya UI thread tidak perlu mem-parsing file besar.
+            // Baca nama paket setiap APK di thread latar, supaya UI thread tidak perlu mem-parsing file besar.
             unreadable = items.count { apkPackage(it).isEmpty() }
         } finally {
             runOnUiThread {
@@ -53,7 +53,7 @@ internal fun MainActivity.onApksPicked(uris: List<Uri>?) {
                 if (unreadable > 0) {
                     log(
                         LogLevel.WARN,
-                        "$unreadable file APK tidak bisa dibaca nama paketnya, jadi mungkin rusak atau tidak lengkap. " +
+                        "$unreadable file APK tidak dapat dibaca nama paketnya, sehingga file tersebut kemungkinan rusak atau tidak lengkap. " +
                             "Pilih ulang file APK, karena \"Pasang Aplikasi + Aktifkan MDM Mode\" butuh APK HMDM yang terbaca"
                     )
                 }
@@ -70,10 +70,10 @@ internal fun MainActivity.hasHmdmApk(): Boolean = apks.any { apkStore.cachedPack
 
 internal fun MainActivity.apkPackage(item: ApkItem): String = apkStore.packageName(item)
 
-/** Muat ulang APK yang sudah disalin ke cache (mis. setelah proses aplikasi dimatikan sistem). */
+/** Muat ulang APK yang sudah disalin ke cache (mis. setelah proses aplikasi dinonaktifkan sistem). */
 internal fun MainActivity.restorePickedApks() {
     apks.addAll(apkStore.restore())
-    // Parse nama paket di thread latar (bukan UI thread), lalu segarkan status tombol.
+    // Parse nama paket di thread latar (bukan UI thread), kemudian segarkan status tombol.
     val snapshot = apks.toList()
     io.execute {
         snapshot.forEach { apkPackage(it) }
@@ -86,7 +86,7 @@ internal fun MainActivity.displayName(uri: Uri): String = apkStore.displayName(u
 /** Salin ke cache. Dipanggil dari thread latar (bukan UI thread). */
 internal fun MainActivity.copyToCache(uri: Uri, name: String): ApkItem? = apkStore.copyToCache(uri, name) { e ->
     runOnUiThread {
-        log(LogLevel.ERR, "Salin $name gagal: file tidak bisa dibaca atau disimpan. Pilih ulang file APK")
+        log(LogLevel.ERR, "Salin $name gagal: file tidak dapat dibaca atau disimpan. Pilih ulang file APK")
         log(LogLevel.DETAIL, Fmt.cause(e))
     }
 }

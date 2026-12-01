@@ -15,13 +15,13 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Penemuan layanan ADB lewat mDNS (NSD) + pembuat QR pairing.
+ * Penemuan layanan ADB melalui mDNS (NSD) + pembuat QR pairing.
  *
  * Alur "Pair dengan QR" (sama seperti Android Studio):
- *  1. Aplikasi membuat nama layanan acak + kode acak, lalu menampilkan QR `WIFI:T:ADB;S:<nama>;P:<kode>;;`.
- *  2. HP target: Wireless debugging › Pair device with QR code › pindai QR tersebut.
- *  3. HP target lalu menyiarkan layanan `_adb-tls-pairing._tcp` bernama <nama>; aplikasi menemukannya
- *     (IP + port pairing) dan memakai <kode> sebagai kode pairing.
+ *  1. Aplikasi membuat nama layanan acak + kode acak, kemudian menampilkan QR `WIFI:T:ADB;S:<nama>;P:<kode>;;`.
+ *  2. Perangkat target: Wireless debugging › Pair device with QR code › pindai QR tersebut.
+ *  3. Perangkat target kemudian menyiarkan layanan `_adb-tls-pairing._tcp` bernama <nama>; aplikasi menemukannya
+ *     (IP + port pairing) dan menggunakan <kode> sebagai kode pairing.
  */
 object AdbDiscovery {
     const val TYPE_PAIRING = "_adb-tls-pairing._tcp"
@@ -31,7 +31,7 @@ object AdbDiscovery {
         val addr: String get() = "$host:$port"
     }
 
-    /** Data QR: nama layanan + kode pairing sekali pakai. */
+    /** Data QR: nama layanan + kode pairing sekali gunakan. */
     class QrSession(val serviceName: String, val password: String) {
         val payload: String get() = "WIFI:T:ADB;S:$serviceName;P:$password;;"
     }
@@ -46,7 +46,7 @@ object AdbDiscovery {
 
     /**
      * Pilih alamat hasil resolve: utamakan IPv4 (API 34+ memberi semua alamat). IPv6 link-local TIDAK boleh dibuang
-     * scope-nya (`%wlan0`), karena tanpa itu alamat tidak bisa dihubungi.
+     * scope-nya (`%wlan0`), karena tanpa itu alamat tidak dapat dihubungi.
      */
     private fun pickHost(s: NsdServiceInfo): String? {
         val addrs = if (android.os.Build.VERSION.SDK_INT >= 34) s.hostAddresses else listOfNotNull(s.host)
@@ -85,7 +85,7 @@ object AdbDiscovery {
                 nsd.resolveService(si, object : NsdManager.ResolveListener {
                     override fun onResolveFailed(s: NsdServiceInfo, errorCode: Int) {
                         if (errorCode == NsdManager.FAILURE_ALREADY_ACTIVE) {
-                            // Coba lagi setelah jeda singkat, bukan seketika (hindari putaran cepat tanpa henti).
+                            // Coba kembali setelah jeda singkat, bukan seketika (hindari putaran cepat tanpa henti).
                             queue.add(s)
                             Thread {
                                 try { Thread.sleep(300) } catch (e: InterruptedException) { }

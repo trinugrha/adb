@@ -13,32 +13,32 @@ import java.util.concurrent.atomic.AtomicBoolean
 /** Minta konfirmasi sebelum keluar; peringatkan bila masih ada proses berjalan. */
 internal fun MainActivity.confirmExit() {
     if (isFinishing) return
-    val warn = if (busy) "\n\nProses masih berjalan. Jika keluar sekarang, proses berhenti dan mungkin belum selesai di HP target." else ""
+    val warn = if (busy) "\n\nProses masih berjalan. Jika keluar sekarang, proses berhenti dan mungkin belum selesai di perangkat target." else ""
     showConfirm(
         "Keluar dari Aplikasi?",
-        "Jika keluar, koneksi ke HP target diputus dan daftar APK yang sudah dipilih dikosongkan.$warn",
+        "Jika keluar, koneksi ke perangkat target diputus dan daftar APK yang sudah dipilih dikosongkan.$warn",
         "Keluar", icon = R.drawable.ic_logout, tone = PopupTone.NAVY
     ) { exitApp() }
 }
 
-/** Keluar penuh: putuskan ADB, hentikan ConnectionService (lewat adb.close()), bersihkan daftar APK, lalu tutup aplikasi. */
+/** Keluar penuh: putuskan ADB, hentikan ConnectionService (melalui adb.close()), bersihkan daftar APK, kemudian tutup aplikasi. */
 internal fun MainActivity.exitApp() {
     findViewById<View>(R.id.btnLogout).isEnabled = false
     val adbCtl = (application as App).adb
     val done = AtomicBoolean(false)
     val finishOnce = Runnable { if (done.compareAndSet(false, true)) finishAndRemoveTask() }
-    // close() bisa tertahan bila soket sudah mati, jadi jalan di thread latar.
+    // close() dapat tertahan bila soket sudah nonaktif, sehingga jalan di thread latar.
     Thread {
         quietly { adbCtl.close() }
         clearPickedApks()
         runOnUiThread(finishOnce)
     }.start()
-    // Pengaman: tetap tutup aplikasi walau pemutusan macet lebih dari 3 detik.
+    // Pengaman: tetap tutup aplikasi meskipun pemutusan macet lebih dari 3 detik.
     window.decorView.postDelayed(finishOnce, 3000)
 }
 
 /**
- * Perbarui status HP target (device owner, Kaspersky, launcher, TCP/IP) setelah tiap proses. Bila [skipInfo] false dan
+ * Perbarui status perangkat target (device owner, Kaspersky, launcher, TCP/IP) setelah setiap proses. Bila [skipInfo] false dan
  * model dikenali, instalasi dan izin ikut dibaca. Dipanggil dari thread kerja; gagal dibaca = dibiarkan.
  */
 internal fun MainActivity.refreshTargetState(skipInfo: Boolean) {
@@ -61,7 +61,7 @@ internal fun MainActivity.refreshTargetState(skipInfo: Boolean) {
 /** Catatan nasib langkah "Aktifkan MDM Mode" di popup gagal "Pasang Aplikasi + Aktifkan MDM Mode". */
 private fun ownerNote(skipped: Boolean): String =
     if (skipped) "Catatan: \"Aktifkan MDM Mode\" tidak dijalankan karena APK HMDM gagal dipasang."
-    else "Catatan: \"Aktifkan MDM Mode\" tetap dijalankan walau ada APK yang gagal. Hasilnya ada di panel Log."
+    else "Catatan: \"Aktifkan MDM Mode\" tetap dijalankan meskipun ada APK yang gagal. Hasilnya ada di panel Log."
 
 /** Popup hasil proses [title] di UI thread: ringkasan APK gagal, daftar penyebab + saran, atau pesan berhasil. */
 internal fun MainActivity.showRunResult(title: String, ok: Boolean) {
@@ -74,20 +74,20 @@ internal fun MainActivity.showRunResult(title: String, ok: Boolean) {
             if (inst.ok == 0) "Semua APK Gagal Dipasang" else "${inst.failed.size} APK Gagal Dipasang",
             "${inst.ok} dari ${inst.total} APK berhasil dipasang, ${inst.failed.size} gagal.\n\n" +
                 "Penyebab:\n$shown$more\n\n" +
-                "Langkah berikutnya: perbaiki masalah di atas, lalu pasang ulang hanya APK yang gagal." +
-                (if (inst.ok > 0) " APK yang sudah berhasil tidak perlu dipasang lagi." else "") +
+                "Langkah berikutnya: perbaiki masalah di atas, kemudian pasang ulang hanya APK yang gagal." +
+                (if (inst.ok > 0) " APK yang sudah berhasil tidak perlu dipasang kembali." else "") +
                 (if (title == RunTitle.INSTALL_AND_OWNER) "\n\n" + ownerNote(adb.ownerSkipped) else "") +
                 "\n\n${AdbMessages.SEE_LOG}"
         )
     } else if (!ok) {
         val popupTitle = "$title Gagal"
         val hint = RunMessages.failureHint(title, installFailed = inst == null || inst.failed.isNotEmpty())
-        // Tanpa baris ✗, pakai baris ! terakhir (bukan pesan percobaan ulang) sebagai penyebab. Baris ✗ dipecah: alasan
+        // Tanpa baris ✗, gunakan baris ! terakhir (bukan pesan percobaan ulang) sebagai penyebab. Baris ✗ dipecah: alasan
         // singkat jadi butir "Penyebab", saran (bila ada) jadi "Langkah berikutnya". Baris ! (fallback) dipecah dengan
-        // cara yang sama, supaya "Belum terhubung ke HP target. Hubungkan ..." tidak jadi satu butir panjang.
+        // cara yang sama, supaya "Belum terhubung ke perangkat target. Hubungkan ..." tidak jadi satu butir panjang.
         val errs = logPanel.runErrors.distinct().takeLast(3).map { splitAdvice(errReason(it)) }
             .ifEmpty {
-                logPanel.runWarns.distinct().filter { !it.contains("mencoba lagi") }.takeLast(2).map { splitAdvice(it) }
+                logPanel.runWarns.distinct().filter { !it.contains("mencoba kembali") }.takeLast(2).map { splitAdvice(it) }
             }
         val reasons = errs.joinToString("\n") { "• ${it.first.trimEnd('.')}" }
         val advice = errs.lastOrNull { it.second != null }?.second
@@ -128,7 +128,7 @@ internal fun MainActivity.showInstallProgress(idx: Int, total: Int, name: String
         bar.isIndeterminate = true
         pctView.text = "100%"
         speedView.text = ""
-        info.text = "Terkirim ${Fmt.mb(size)}. Menunggu HP target memasang…"
+        info.text = "Terkirim ${Fmt.mb(size)}. Menunggu perangkat target memasang…"
     } else {
         bar.isIndeterminate = false
         val pct = if (size > 0) (sent * 100 / size).toInt() else 0

@@ -12,16 +12,16 @@ import androidx.appcompat.widget.AppCompatTextView
 /**
  * Teks berjalan seperti papan LED.
  *
- * Marquee bawaan TextView, dan juga scrollX milik TextView, di-reset tiap kali layout berubah (timer "Sesi"
- * berganti tiap detik), sehingga teks selalu kembali ke awal. View ini TIDAK memakai scroll: teks digambar
+ * Marquee bawaan TextView, dan juga scrollX milik TextView, di-reset setiap kali layout berubah (timer "Sesi"
+ * berganti setiap detik), sehingga teks selalu kembali ke awal. View ini TIDAK menggunakan scroll: teks digambar
  * sendiri di onDraw dengan offset berbasis WAKTU (kecepatan tetap, mulus, tak terpengaruh layout).
  *
  * Bila teks muat di lebar view, teks diam. Bila tidak, teks digambar dua kali dengan jeda sehingga berputar
- * tanpa putus. Teks yang sama tidak mengulang animasi, baik lewat [setMessage] maupun `setText`/`text =`.
+ * tanpa putus. Teks yang sama tidak mengulang animasi, baik melalui [setMessage] maupun `setText`/`text =`.
  *
  * Animasi hanya berjalan saat view benar-benar terlihat (terpasang, tidak GONE/INVISIBLE, jendela tampil).
- * Saat tersembunyi atau layar mati, frame callback dihentikan agar tidak boros baterai, lalu dilanjutkan
- * dari posisi terakhir ketika terlihat lagi.
+ * Saat tersembunyi atau layar nonaktif, frame callback dihentikan agar tidak boros baterai, kemudian dilanjutkan
+ * dari posisi terakhir ketika terlihat kembali.
  */
 internal class LedTickerView @JvmOverloads constructor(
     context: Context,
@@ -58,7 +58,7 @@ internal class LedTickerView @JvmOverloads constructor(
     }
 
     init {
-        // Selaraskan dengan teks awal dari XML (android:text), lalu aktifkan override setText.
+        // Selaraskan dengan teks awal dari XML (android:text), kemudian aktifkan override setText.
         message = text?.toString() ?: ""
         ready = true
     }
@@ -69,7 +69,7 @@ internal class LedTickerView @JvmOverloads constructor(
     }
 
     /**
-     * Semua jalur pengisian teks (setMessage, `text = ...`, setText(resId)) lewat sini, sehingga [message]
+     * Semua jalur pengisian teks (setMessage, `text = ...`, setText(resId)) melalui sini, sehingga [message]
      * selalu sama dengan yang tampil. Teks yang sama tidak mengulang animasi.
      */
     override fun setText(text: CharSequence?, type: BufferType?) {

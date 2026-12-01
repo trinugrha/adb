@@ -14,7 +14,7 @@ import android.widget.TextView
 
 /**
  * Panel log di layar: menulis entri berwarna ke [txtLog], menggulir ke bawah, membatasi panjang log, dan mencatat
- * baris ✗ / ! tiap proses (dipakai MainActivity untuk isi popup gagal). Harus dipakai dari UI thread.
+ * baris ✗ / ! setiap proses (digunakan MainActivity untuk isi popup gagal). Harus digunakan dari UI thread.
  */
 internal class LogPanel(private val ctx: Context, private val txtLog: TextView, private val logScroll: ScrollView) {
 
@@ -26,7 +26,7 @@ internal class LogPanel(private val ctx: Context, private val txtLog: TextView, 
         log(LogLevel.HEAD, "$title · ${Fmt.clock(at)}")
     }
 
-    /** Penutup satu proses: "✓ Selesai: Judul · 4.2 dtk" atau "✗ Gagal: Judul · 4.2 dtk", lalu baris kosong pemisah. */
+    /** Penutup satu proses: "✓ Selesai: Judul · 4.2 detik" atau "✗ Gagal: Judul · 4.2 detik", kemudian baris kosong pemisah. */
     fun logEnd(title: String, ok: Boolean, startedAt: Long) {
         val took = Fmt.duration(System.currentTimeMillis() - startedAt)
         if (ok) log(LogLevel.END_OK, "Selesai: $title · $took")
@@ -45,12 +45,12 @@ internal class LogPanel(private val ctx: Context, private val txtLog: TextView, 
         scrollLogToEnd()
     }
 
-    /** Baris ERR selama satu proses, dipakai sebagai isi popup bila proses gagal. */
+    /** Baris ERR selama satu proses, digunakan sebagai isi popup bila proses gagal. */
     val runErrors = mutableListOf<String>()
 
     /**
-     * Baris WARN selama satu proses. Hanya dipakai sebagai butir "Penyebab" bila proses gagal tanpa baris ✗
-     * (mis. "Belum terhubung ke HP target" atau "Isi IP:Port connect terlebih dahulu"), supaya popup tidak
+     * Baris WARN selama satu proses. Hanya digunakan sebagai butir "Penyebab" bila proses gagal tanpa baris ✗
+     * (mis. "Belum terhubung ke perangkat target" atau "Isi IP:Port connect terlebih dahulu"), supaya popup tidak
      * berisi "tidak ada penyebab yang tercatat" padahal log sudah menyebut alasannya.
      */
     val runWarns = mutableListOf<String>()

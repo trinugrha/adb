@@ -19,7 +19,7 @@ class App : Application() {
     /**
      * Koneksi ADB hidup di level aplikasi, BUKAN di Activity. Dengan begitu koneksi tidak ikut putus
      * ketika Activity ditutup / dibuat ulang; koneksi hanya putus bila user menekan Disconnect,
-     * HP target memutus, atau proses benar-benar dimatikan.
+     * Perangkat target memutus, atau proses benar-benar dinonaktifkan.
      */
     val adb: AdbController by lazy {
         AdbController(this) { level, line -> logListener?.invoke(level, line) }
@@ -31,16 +31,16 @@ class App : Application() {
         ModelStore.init(this)
         installCrashGuard()
         watchWifi()
-        // Wireless debugging memakai TLS 1.3; Conscrypt dibutuhkan oleh libadb-android.
+        // Wireless debugging menggunakan TLS 1.3; Conscrypt dibutuhkan oleh libadb-android.
         Security.insertProviderAt(Conscrypt.newProvider(), 1)
     }
 
     /**
-     * Pengaman crash. Saat Wi-Fi putus, soket ADB mati dan thread (termasuk thread internal library ADB)
-     * bisa melempar exception yang tidak tertangkap; itu dulu langsung mematikan aplikasi.
+     * Pengaman crash. Saat Wi-Fi putus, soket ADB nonaktif dan thread (termasuk thread internal library ADB)
+     * dapat melempar exception yang tidak tertangkap; itu terlebih dahulu langsung mematikan aplikasi.
      * - Thread latar: exception dicatat saja, proses tetap hidup (koneksi dianggap putus oleh pemantau).
-     * - Main thread: jejaknya disimpan ke file lalu crash diteruskan seperti biasa (ditampilkan di log saat dibuka
-     *   lagi).
+     * - Main thread: jejaknya disimpan ke file kemudian crash diteruskan seperti biasa (ditampilkan di log saat dibuka
+     *   kembali).
      */
     private fun installCrashGuard() {
         val previous = Thread.getDefaultUncaughtExceptionHandler()
@@ -48,7 +48,7 @@ class App : Application() {
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
             if (t === mainThread) {
                 // Hanya crash sungguhan (main thread) yang disimpan; exception thread latar tidak mematikan aplikasi,
-                // jadi tidak boleh memicu pesan "aplikasi berhenti" saat dibuka lagi.
+                // jadi tidak boleh memicu pesan "aplikasi berhenti" saat dibuka kembali.
                 quietly {
                     val report = "${Fmt.stamp(System.currentTimeMillis())}, thread ${t.name}\n${Log.getStackTraceString(e)}"
                     File(filesDir, CRASH_FILE).writeText(report)
@@ -63,7 +63,7 @@ class App : Application() {
         }
     }
 
-    /** Wi-Fi hilang = sesi ADB wireless pasti mati: tutup lebih awal, tanpa menunggu timeout soket. */
+    /** Wi-Fi hilang = sesi ADB wireless pasti nonaktif: tutup lebih awal, tanpa menunggu timeout soket. */
     private fun watchWifi() {
         quietly {
             val cm = getSystemService(ConnectivityManager::class.java) ?: return

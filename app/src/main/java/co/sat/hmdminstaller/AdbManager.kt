@@ -22,7 +22,7 @@ import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder
 
 /**
  * Koneksi ADB dari dalam aplikasi. Kunci RSA + sertifikat dibuat sekali dan disimpan,
- * karena status "paired" di HP target terikat pada kunci ini.
+ * karena status "paired" di perangkat target terikat pada kunci ini.
  */
 class AdbManager(context: Context) : AbsAdbConnectionManager() {
 
@@ -32,8 +32,8 @@ class AdbManager(context: Context) : AbsAdbConnectionManager() {
     private val cert: Certificate
 
     /**
-     * Alasan kunci lama tidak terpakai dan kunci baru dibuat (null = kunci lama dipakai, atau memang belum ada).
-     * Bila terisi, semua HP target harus di-pair ulang; pemanggil sebaiknya menampilkannya di log.
+     * Alasan kunci lama tidak terpakai dan kunci baru dibuat (null = kunci lama digunakan, atau memang belum ada).
+     * Bila terisi, semua perangkat target harus di-pair ulang; pemanggil sebaiknya menampilkannya di log.
      */
     val keyResetReason: String?
 
@@ -56,8 +56,8 @@ class AdbManager(context: Context) : AbsAdbConnectionManager() {
                         .generatePrivate(PKCS8EncodedKeySpec(keyBytes))
                     val ct = CertificateFactory.getInstance("X.509")
                         .generateCertificate(ByteArrayInputStream(certFile.readBytes()))
-                    // Pastikan kunci privat dan sertifikat satu pasangan (bisa tidak cocok bila proses mati saat menulis).
-                    // Bila tipe kunci tidak bisa dibaca modulusnya, anggap cocok agar kunci lama tidak dibuang tanpa alasan.
+                    // Pastikan kunci privat dan sertifikat satu pasangan (dapat tidak cocok bila proses nonaktif saat menulis).
+                    // Bila tipe kunci tidak dapat dibaca modulusnya, anggap cocok agar kunci lama tidak dibuang tanpa alasan.
                     val pm = (pk as? RSAKey)?.modulus
                     val cm = (ct.publicKey as? RSAKey)?.modulus
                     val sameKey = pm == null || cm == null || pm == cm
@@ -80,8 +80,8 @@ class AdbManager(context: Context) : AbsAdbConnectionManager() {
             )
             val signer = JcaContentSignerBuilder("SHA256withRSA").build(kp.private)
             val x509 = JcaX509CertificateConverter().getCertificate(builder.build(signer))
-            // Urutan: sertifikat dulu, kunci terakhir. Kunci lama baru tergantikan setelah sertifikat baru utuh;
-            // bila proses mati di antaranya, pemeriksaan pasangan di atas akan memicu pembuatan ulang yang bersih.
+            // Urutan: sertifikat terlebih dahulu, kunci terakhir. Kunci lama baru tergantikan setelah sertifikat baru utuh;
+            // bila proses nonaktif di antaranya, pemeriksaan pasangan di atas akan memicu pembuatan ulang yang bersih.
             writeAtomic(certFile, x509.encoded)
             val encoded = kp.private.encoded
             writeAtomic(keyFile, KeyVault.encrypt(encoded) ?: encoded)
@@ -95,7 +95,7 @@ class AdbManager(context: Context) : AbsAdbConnectionManager() {
         legacyPlain?.let { plain -> KeyVault.encrypt(plain)?.let { quietly { writeAtomic(keyFile, it) } } }
     }
 
-    /** Tulis ke file sementara lalu ganti nama, supaya file tujuan tidak pernah berisi data setengah jadi. */
+    /** Tulis ke file sementara kemudian ganti nama, supaya file tujuan tidak pernah berisi data setengah jadi. */
     private fun writeAtomic(target: File, bytes: ByteArray) {
         val tmp = File(target.parentFile, target.name + ".tmp")
         tmp.writeBytes(bytes)
@@ -103,7 +103,7 @@ class AdbManager(context: Context) : AbsAdbConnectionManager() {
             target.delete()
             if (!tmp.renameTo(target)) {
                 tmp.delete()
-                throw IOException("tidak bisa menyimpan ${target.name}")
+                throw IOException("tidak dapat menyimpan ${target.name}")
             }
         }
     }

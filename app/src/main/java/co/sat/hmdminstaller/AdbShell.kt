@@ -10,8 +10,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicReference
 
 /*
- * Menjalankan perintah shell di HP target dan membaca outputnya, dipisah dari AdbController.
- * Fungsi ekstensi AdbController: dipanggil seperti biasa lewat `shell(...)`, `shellOrError(...)`, dst.
+ * Menjalankan perintah shell di perangkat target dan membaca outputnya, dipisah dari AdbController.
+ * Fungsi ekstensi AdbController: dipanggil seperti biasa melalui `shell(...)`, `shellOrError(...)`, dst.
  */
 
 /** Hasil `pm` dianggap lengkap setelah satu baris Success / Failure / Error selesai dibaca. */
@@ -24,7 +24,7 @@ internal val AdbController.pmDone: (String) -> Boolean get() = PM_DONE
 internal fun AdbController.isSuccess(out: String) = out.contains("Success", ignoreCase = true)
 
 /**
- * Exception saat menjalankan perintah shell, dalam bentuk "Error: <Kelas>: <pesan>" supaya lewat jalur output mentah
+ * Exception saat menjalankan perintah shell, dalam bentuk "Error: <Kelas>: <pesan>" supaya melalui jalur output mentah
  * (baris DETAIL).
  */
 internal fun AdbController.shellError(e: Throwable) = "Error: ${Fmt.cause(e)}"
@@ -58,7 +58,7 @@ internal fun AdbController.logRaw(out: String, shown: String = "", max: Int = 6)
 /**
  * Jalankan `shell:<cmd>` dengan batas waktu. Output dikumpulkan bertahap; bila [doneWhen]
  * terpenuhi, pembacaan dihentikan tanpa menunggu EOF (device kadang tidak segera menutup
- * stream walau perintah sudah selesai dan "Success" sudah tercetak).
+ * stream meskipun perintah sudah selesai dan "Success" sudah tercetak).
  * Peringatan timeout hanya dicatat bila memang belum ada output sama sekali.
  */
 internal fun AdbController.shell(
@@ -80,7 +80,7 @@ internal fun AdbController.shell(
             stream.set(s)
             if (abandoned.get()) { quietly { s.close() }; return@Thread }
             val input = s.openInputStream()
-            // Output ditulis ke bos langsung, jadi yang sudah terbaca tetap ada bila stream ditutup atau waktu habis.
+            // Output ditulis ke bos langsung, sehingga yang sudah terbaca tetap ada bila stream ditutup atau waktu habis.
             readAll(input, doneWhen, bos)
         } catch (e: Throwable) {
             error.set(e)
@@ -92,12 +92,12 @@ internal fun AdbController.shell(
     val finished = done.await(timeoutMs, TimeUnit.MILLISECONDS)
     lastShellTimedOut = !finished
     if (!finished) abandoned.set(true)
-    // close() bisa tertahan di soket mati, jadi dijalankan di thread terpisah (sama seperti probe dan installOne).
+    // close() dapat tertahan di soket nonaktif, sehingga dijalankan di thread terpisah (sama seperti probe dan installOne).
     daemon { stream.get()?.close() }
     if (!finished) {
         done.await(1, TimeUnit.SECONDS)
         if (!quiet && bos.size() == 0) {
-            logWarn("HP target belum menjawab setelah ${timeoutMs / 1000} dtk, proses tetap dilanjutkan")
+            logWarn("Perangkat target belum menjawab setelah ${timeoutMs / 1000} detik, proses tetap dilanjutkan")
         }
     }
     error.get()?.let { throw it }

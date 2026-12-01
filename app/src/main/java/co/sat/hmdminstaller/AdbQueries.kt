@@ -6,22 +6,22 @@ import co.sat.hmdminstaller.AdbController.Companion.QUERY_LONG_MS
 import co.sat.hmdminstaller.AdbController.Companion.QUERY_SHORT_MS
 
 /*
- * Pembacaan status HP target (device owner, model, aplikasi, izin) yang dipisah dari AdbController.
- * Fungsi ekstensi AdbController: dipanggil seperti biasa lewat `adb.queryDeviceOwner()` dan sejenisnya.
+ * Pembacaan status perangkat target (device owner, model, aplikasi, izin) yang dipisah dari AdbController.
+ * Fungsi ekstensi AdbController: dipanggil seperti biasa melalui `adb.queryDeviceOwner()` dan sejenisnya.
  * Semua query berjalan di thread latar dan gagal-baca dikembalikan sebagai null / Unknown, bukan exception.
  */
 
 /**
- * Cek siapa device owner di HP target (tanpa menulis log). Dipanggil dari thread latar.
+ * Periksa siapa device owner di perangkat target (tanpa menulis log). Dipanggil dari thread latar.
  * Memakai `dpm list-owners`; bila tidak didukung, fallback ke `dumpsys device_policy`.
  */
 fun AdbController.queryDeviceOwner(): OwnerState {
     if (!libConnected) return OwnerState.Unknown
     return try {
-        // Quiet: ini cek latar belakang, jangan memenuhi log dengan peringatan timeout.
+        // Quiet: ini periksa latar belakang, jangan memenuhi log dengan peringatan timeout.
         val a = shell("dpm list-owners", QUERY_SHORT_MS, quiet = true)
         AdbMessages.parseOwner(a)?.let { return it }
-        // Bila dpm menggantung (device_policy sibuk), dumpsys hampir pasti ikut menggantung: jangan tunggu lagi.
+        // Bila dpm menggantung (device_policy sibuk), dumpsys hampir pasti ikut menggantung: jangan tunggu kembali.
         if (lastShellTimedOut && a.isBlank()) return OwnerState.Unknown
         val b = shell("dumpsys device_policy", 6_000, quiet = true)
         AdbMessages.parseOwner(b)?.let { return it }
@@ -32,18 +32,18 @@ fun AdbController.queryDeviceOwner(): OwnerState {
 }
 
 /**
- * Cek diam-diam (tanpa log) apakah [KASPERSKY_PACKAGE] terpasang di HP target (`pm list packages`).
+ * Periksa diam-diam (tanpa log) apakah [KASPERSKY_PACKAGE] terpasang di perangkat target (`pm list packages`).
  * true = terpasang, false = tidak ada, null = tidak terbaca (mis. koneksi bermasalah).
  */
 fun AdbController.queryKasperskyInstalled(): Boolean? = queryPackageInstalled(KASPERSKY_PACKAGE)
 
-/** Cek diam-diam apakah [pkg] terpasang di HP target: true / false / null (tidak terbaca). */
+/** Periksa diam-diam apakah [pkg] terpasang di perangkat target: true / false / null (tidak terbaca). */
 fun AdbController.queryHmdmInstalled(): Boolean? = queryPackageInstalled(HMDM_PACKAGE)
 
 /**
- * Cek apakah adbd HP target sudah dalam mode TCP/IP (setara hasil `adb tcpip`):
+ * Periksa apakah adbd perangkat target sudah dalam mode TCP/IP (setara hasil `adb tcpip`):
  * properti service.adb.tcp.port / persist.adb.tcp.port berisi port > 0.
- * null = belum bisa dipastikan.
+ * null = belum dapat dipastikan.
  */
 fun AdbController.queryTcpipActive(): Boolean? {
     if (!libConnected) return null
@@ -57,7 +57,7 @@ fun AdbController.queryTcpipActive(): Boolean? {
 }
 
 /**
- * Baca model HP target (ro.product.model; cadangan ro.product.device / ro.product.name).
+ * Baca model perangkat target (ro.product.model; cadangan ro.product.device / ro.product.name).
  * Hasil: Pair(model yang ditampilkan, jenis POS/PDA/TABLET atau null bila tidak ada di daftar). null = tidak terbaca.
  */
 fun AdbController.queryDeviceModel(): Pair<String, String?>? {
@@ -78,7 +78,7 @@ fun AdbController.queryDeviceModel(): Pair<String, String?>? {
 }
 
 /**
- * Cek diam-diam (tanpa log) versi paket milik jenis perangkat [type] saja (bukan semua jenis). Hasil: paket ->
+ * Periksa diam-diam (tanpa log) versi paket milik jenis perangkat [type] saja (bukan semua jenis). Hasil: paket ->
  * versionName; null = tidak terpasang; "" = terpasang tapi versi tidak terbaca. Versi hanya dibaca untuk paket di
  * [DeviceCatalog.EXPECTED_VERSIONS] jenis itu. Seluruh hasil null = daftar tidak terbaca utuh (kosong / timeout),
  * supaya tidak salah menyimpulkan "belum terpasang".
@@ -94,7 +94,7 @@ fun AdbController.queryRequiredPackages(type: String): Map<String, String?>? {
             .filter { it.startsWith("package:") }
             .map { it.removePrefix("package:") }
             .toSet()
-        // Di mode WiFi daftar paket bisa terpotong. Paket yang tidak muncul dikonfirmasi satu per satu;
+        // Di mode WiFi daftar paket dapat terpotong. Paket yang tidak muncul dikonfirmasi satu per satu;
         // bila ada yang tidak terbaca, hasil dianggap tidak utuh (null) supaya status lama tidak tertimpa.
         val present = LinkedHashMap<String, Boolean>()
         for (pkg in wanted) {
@@ -111,7 +111,7 @@ fun AdbController.queryRequiredPackages(type: String): Map<String, String?>? {
     }
 }
 
-/** Baca versionName tiap paket di [pkgs] dengan satu perintah shell. Paket yang tidak terbaca tidak masuk hasil. */
+/** Baca versionName setiap paket di [pkgs] dengan satu perintah shell. Paket yang tidak terbaca tidak masuk hasil. */
 private fun AdbController.queryVersions(pkgs: List<String>): Map<String, String> {
     val safe = pkgs.filter(::isValidPackageName)
     if (safe.isEmpty()) return emptyMap()
@@ -131,13 +131,13 @@ private fun AdbController.queryVersions(pkgs: List<String>): Map<String, String>
     return res
 }
 
-/** Cek manual (ketuk Cek Status): versi aplikasi di HP target ditulis ke log. [type] = jenis perangkat yang dipilih. */
+/** Periksa manual (ketuk Periksa Status): versi aplikasi di perangkat target ditulis ke log. [type] = jenis perangkat yang dipilih. */
 fun AdbController.checkRequiredPackages(type: String): Map<String, String?>? {
     if (!ensureConnected()) return null
     logCmd("adb shell dumpsys package <paket> | grep versionName")
     val all = queryRequiredPackages(type)
     if (all == null) {
-        logErr("Baca versi aplikasi gagal: HP target tidak menjawab. Pastikan koneksi masih tersambung, lalu coba lagi")
+        logErr("Baca versi aplikasi gagal: perangkat target tidak menjawab. Pastikan koneksi masih tersambung, kemudian coba kembali")
         return null
     }
     val pkgs = VersionStore.packages(type)
@@ -153,7 +153,7 @@ fun AdbController.checkRequiredPackages(type: String): Map<String, String?>? {
     if (missing.isEmpty() && wrong.isEmpty()) {
         logOk("Semua aplikasi terpasang dan versinya sesuai (${pkgs.size}/${pkgs.size})")
     } else {
-        // Nama paket mentah tidak masuk baris WARN (bisa tampil di popup); rinciannya per aplikasi di baris DETAIL.
+        // Nama paket mentah tidak masuk baris WARN (dapat tampil di popup); rinciannya per aplikasi di baris DETAIL.
         if (missing.isNotEmpty()) logWarn("${missing.size} dari ${pkgs.size} aplikasi belum terpasang")
         if (wrong.isNotEmpty()) logWarn("${wrong.size} aplikasi terpasang dengan versi yang belum sesuai")
         val details = missing.map { "$it: belum terpasang" } + wrong.map { pkg ->
@@ -167,7 +167,7 @@ fun AdbController.checkRequiredPackages(type: String): Map<String, String?>? {
 }
 
 /**
- * Cek diam-diam tiga izin [HMDM_PACKAGE]: admin perangkat (dumpsys device_policy),
+ * Periksa diam-diam tiga izin [HMDM_PACKAGE]: admin perangkat (dumpsys device_policy),
  * overlay (appops SYSTEM_ALERT_WINDOW) dan akses riwayat penggunaan (appops GET_USAGE_STATS).
  * null = belum terhubung.
  */
@@ -195,7 +195,7 @@ private fun AdbController.queryHmdmAdminActive(): Boolean? {
 }
 
 /**
- * Cek mode appops [op] milik [HMDM_PACKAGE]: "allow" = aktif; "ignore/deny/errored" = belum aktif.
+ * Periksa mode appops [op] milik [HMDM_PACKAGE]: "allow" = aktif; "ignore/deny/errored" = belum aktif.
  * Bila mode masih default, status diambil dari izin [permName] di `dumpsys package` (granted=true).
  */
 private fun AdbController.queryAppOpAllowed(op: String, permName: String): Boolean? {
@@ -212,20 +212,20 @@ private fun AdbController.queryAppOpAllowed(op: String, permName: String): Boole
     return dump.contains("$permName: granted=true")
 }
 
-/** Cek manual (ketuk status): hasilnya ditulis ke log. */
+/** Periksa manual (ketuk status): hasilnya ditulis ke log. */
 fun AdbController.checkHmdmPermissions(): HmdmPermissions? {
     if (!ensureConnected()) return null
     logCmd("adb shell dumpsys device_policy")
     logCmd("adb shell appops get $HMDM_PACKAGE SYSTEM_ALERT_WINDOW")
     logCmd("adb shell appops get $HMDM_PACKAGE GET_USAGE_STATS")
     val r = queryHmdmPermissions() ?: run {
-        logErr("Baca izin gagal: HP target tidak menjawab. Pastikan koneksi masih tersambung, lalu coba lagi")
+        logErr("Baca izin gagal: perangkat target tidak menjawab. Pastikan koneksi masih tersambung, kemudian coba kembali")
         return null
     }
     fun line(name: String, v: Boolean?) = when (v) {
         true -> logOk("$name: sudah aktif")
         false -> logWarn("$name: belum aktif")
-        null -> logWarn("$name: tidak bisa dibaca")
+        null -> logWarn("$name: tidak dapat dibaca")
     }
     line("Admin perangkat", r.admin)
     line("Tampil di atas aplikasi lain", r.overlay)
@@ -239,7 +239,7 @@ private fun AdbController.queryPackageInstalled(pkg: String): Boolean? {
         val out = shell("pm list packages --user 0 $pkg", QUERY_SHORT_MS, quiet = true)
         when {
             out.lineSequence().any { it.trim() == "package:$pkg" } -> true
-            // Kosong + timeout = HP target belum sempat menjawab, bukan "tidak terpasang".
+            // Kosong + timeout = perangkat target belum sempat menjawab, bukan "tidak terpasang".
             out.isBlank() && lastShellTimedOut -> null
             out.contains("package:") || out.isBlank() -> false
             else -> null
@@ -249,23 +249,23 @@ private fun AdbController.queryPackageInstalled(pkg: String): Boolean? {
     }
 }
 
-/** Cek manual (tombol Status MDM Mode): hasilnya ditulis ke log. Unknown bila tidak terbaca. */
+/** Periksa manual (tombol Status MDM Mode): hasilnya ditulis ke log. Unknown bila tidak terbaca. */
 fun AdbController.checkDeviceOwner(): OwnerState {
     if (!ensureConnected()) return OwnerState.Unknown
     logCmd("adb shell dpm list-owners")
     val st = queryDeviceOwner()
     when (st) {
         is OwnerState.Hmdm -> logOk("MDM Mode sudah aktif, HMDM menjadi pengelolanya")
-        is OwnerState.None -> logWarn("MDM Mode belum aktif di HP target")
+        is OwnerState.None -> logWarn("MDM Mode belum aktif di perangkat target")
         is OwnerState.Other -> {
-            // Nama paket mentah tidak masuk baris WARN (bisa tampil di popup); cukup sebagai baris DETAIL.
+            // Nama paket mentah tidak masuk baris WARN (dapat tampil di popup); cukup sebagai baris DETAIL.
             logWarn(
-                "HP target sudah memakai MDM Mode dari aplikasi lain. " +
-                    "Untuk memakai MDM Mode HMDM, lepas dulu MDM Mode itu atau reset HP target ke pengaturan pabrik"
+                "Perangkat target sudah menggunakan MDM Mode dari aplikasi lain. " +
+                    "Untuk menggunakan MDM Mode HMDM, lepaskan terlebih dahulu MDM Mode tersebut atau reset perangkat target ke pengaturan pabrik"
             )
-            logDetail("MDM Mode saat ini dipakai oleh: ${st.pkg}")
+            logDetail("MDM Mode saat ini digunakan oleh: ${st.pkg}")
         }
-        is OwnerState.Unknown -> logErr("Baca MDM Mode gagal: HP target tidak menjawab. Pastikan koneksi masih tersambung, lalu coba lagi")
+        is OwnerState.Unknown -> logErr("Baca MDM Mode gagal: perangkat target tidak menjawab. Pastikan koneksi masih tersambung, kemudian coba kembali")
     }
     return st
 }

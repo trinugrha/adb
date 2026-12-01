@@ -41,7 +41,7 @@ class ConnectionService : Service() {
         val n = Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_logo)
             .setContentTitle("HMDM Installer")
-            .setContentText("Koneksi ADB ke HP target aktif")
+            .setContentText("Koneksi ADB ke perangkat target aktif")
             .setContentIntent(open)
             .setOngoing(true)
             .build()
@@ -58,12 +58,12 @@ class ConnectionService : Service() {
         return START_NOT_STICKY
     }
 
-    // Aplikasi digeser dari recent apps: putuskan koneksi ADB, lepas semua resource, lalu matikan service.
+    // Aplikasi digeser dari recent apps: putuskan koneksi ADB, lepas semua resource, kemudian nonaktifkan service.
     override fun onTaskRemoved(rootIntent: Intent?) {
         val adb = (application as App).adb
         Thread {
             quietly { adb.close() }
-            // Daftar APK dipulihkan dari cache/picked saat aplikasi dibuka; hapus agar daftar kosong lagi.
+            // Daftar APK dipulihkan dari cache/picked saat aplikasi dibuka; hapus agar daftar kosong kembali.
             clearPickedApks()
             handler.post { stopSelf() }
         }.start()

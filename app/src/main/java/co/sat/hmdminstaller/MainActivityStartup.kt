@@ -15,11 +15,11 @@ internal fun MainActivity.attachToApp() {
     // Pantau penggeseran dari recent apps (putus koneksi + kosongkan daftar APK).
     quietly { startService(Intent(this, CleanupService::class.java)) }
     adb = app.adb
-    // Log (UI thread) → controller memakai callback ini dari thread kerja.
+    // Log (UI thread) → controller menggunakan callback ini dari thread kerja.
     val logCb: (LogLevel, String) -> Unit = { level, line -> runOnUiThread { log(level, line) } }
     logListenerRef = logCb
     app.logListener = logCb
-    // Koneksi bisa masih hidup dari Activity sebelumnya: pulihkan tampilan, jangan sambung ulang.
+    // Koneksi dapat masih hidup dari Activity sebelumnya: pulihkan tampilan, jangan sambung ulang.
     if (adb.isConnected && adb.sessionLabel != null) {
         target.connectedAddr = adb.sessionLabel
         target.connectedSince = adb.sessionSince
@@ -39,7 +39,7 @@ internal fun MainActivity.attachToApp() {
 
 /**
  * Izin notifikasi (Android 13+) agar notifikasi "koneksi aktif" terlihat. Hanya diminta sekali;
- * bila ditolak tidak diminta lagi tiap aplikasi dibuka.
+ * bila ditolak tidak diminta kembali setiap aplikasi dibuka.
  */
 internal fun MainActivity.requestNotificationPermissionOnce() {
     val prefs = uiPrefs
@@ -51,7 +51,7 @@ internal fun MainActivity.requestNotificationPermissionOnce() {
     }
 }
 
-/** Bila aplikasi sempat crash sebelumnya, tampilkan jejaknya di log (lalu hapus) agar penyebabnya bisa dibaca / disalin. */
+/** Bila aplikasi sempat crash sebelumnya, tampilkan jejaknya di log (kemudian hapus) agar penyebabnya dapat dibaca / disalin. */
 internal fun MainActivity.showPreviousCrash() {
     io.execute {
         val f = File(filesDir, App.CRASH_FILE)
@@ -60,7 +60,7 @@ internal fun MainActivity.showPreviousCrash() {
             f.delete()
             val trace = txt.lines().filter { it.isNotBlank() }.map { it.replace("\t", "  ") }
             runOnUiThread {
-                log(LogLevel.ERR, "Aplikasi sempat tertutup sendiri. Rincian teknisnya ada di bawah, bisa disalin untuk dilaporkan")
+                log(LogLevel.ERR, "Aplikasi sempat tertutup sendiri. Rincian teknisnya ada di bawah, dapat disalin untuk dilaporkan")
                 trace.take(14).forEach { log(LogLevel.DETAIL, it) }
                 if (trace.size > 14) log(LogLevel.DETAIL, Fmt.omitted(trace.size - 14))
             }

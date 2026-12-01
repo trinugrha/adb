@@ -10,8 +10,8 @@ import javax.crypto.spec.GCMParameterSpec
 
 /**
  * Membungkus (enkripsi AES-GCM) kunci privat ADB sebelum ditulis ke penyimpanan aplikasi. Kunci pembungkus
- * hidup di Android Keystore dan tidak bisa diekspor, jadi salinan file `adb_key.pk8` (mis. dari backup atau
- * dump penyimpanan) tidak berguna di HP lain.
+ * hidup di Android Keystore dan tidak dapat diekspor, sehingga salinan file `adb_key.pk8` (mis. dari backup atau
+ * dump penyimpanan) tidak berguna di perangkat lain.
  *
  * Format file: "HKS1" + IV (12 byte) + ciphertext (termasuk tag GCM). File tanpa awalan itu dianggap format
  * lama (teks biasa) dan dibungkus ulang oleh [AdbManager].
@@ -27,7 +27,7 @@ internal object KeyVault {
     fun isWrapped(blob: ByteArray): Boolean =
         blob.size > MAGIC.size + IV_LEN && MAGIC.indices.all { blob[it] == MAGIC[it] }
 
-    /** Bungkus [plain]; null bila Keystore tidak bisa dipakai (sebagian HP POS/PDA bermasalah), pemanggil memakai format lama. */
+    /** Bungkus [plain]; null bila Keystore tidak dapat digunakan (sebagian perangkat POS/PDA bermasalah), pemanggil menggunakan format lama. */
     fun encrypt(plain: ByteArray): ByteArray? = try {
         val c = Cipher.getInstance(TRANSFORM)
         c.init(Cipher.ENCRYPT_MODE, key(createIfMissing = true))

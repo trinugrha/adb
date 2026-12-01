@@ -22,7 +22,7 @@ internal fun MainActivity.refreshHeader() {
         on -> {
             val s = ((System.currentTimeMillis() - target.connectedSince) / 1000).coerceAtLeast(0)
             val dur = Fmt.hms(s)
-            // Durasi berubah tiap detik; mengganti teks akan mengulang marquee dari awal. Jadi durasi hanya
+            // Durasi berubah setiap detik; mengganti teks akan mengulang marquee dari awal. Jadi durasi hanya
             // disertakan bila seluruh teks muat (tidak perlu berjalan); bila tidak, teks tetap statis dan berjalan.
             val full = "Terhubung · $addr · $dur"
             val avail = txtConn.width - txtConn.paddingLeft - txtConn.paddingRight
@@ -30,7 +30,7 @@ internal fun MainActivity.refreshHeader() {
             statusDot.backgroundTintList = ColorStateList.valueOf(colorOf(R.color.status_ok))
         }
         lost != null -> {
-            setStatusText("Terputus dari $lost, sambungkan lagi")
+            setStatusText("Terputus dari $lost, sambungkan kembali")
             statusDot.backgroundTintList = ColorStateList.valueOf(colorOf(R.color.status_bad))
         }
         else -> {
@@ -47,7 +47,7 @@ internal fun MainActivity.refreshHeader() {
 
 /**
  * Kolom IP/port/kode Pair dan IP/port Connect dikunci selama ada koneksi aktif.
- * Isi kolom tetap bisa diubah lewat kode (mis. hasil Pair QR); yang terkunci hanya ketikan pengguna.
+ * Isi kolom tetap dapat diubah melalui kode (mis. hasil Pair QR); yang terkunci hanya ketikan pengguna.
  */
 internal fun MainActivity.applyConnectionFieldsState(connected: Boolean) {
     if (!edtPairIpReady) return
@@ -62,29 +62,29 @@ internal fun MainActivity.applyConnectionFieldsState(connected: Boolean) {
 }
 
 /**
- * true bila "Cek Status" punya bahan untuk dicek: sedikitnya satu model di Pengaturan Model Perangkat DAN sedikitnya
+ * true bila "Periksa Status" punya bahan untuk diperiksa: sedikitnya satu model di Pengaturan Model Perangkat DAN sedikitnya
  * satu aplikasi di Pengaturan Aplikasi dan Versi (dihitung dari semua jenis, karena jenis baru ditentukan dari model
- * HP target saat pengecekan). Salah satu kosong = false.
+ * Perangkat target saat pengecekan). Salah satu kosong = false.
  */
 internal fun hasCheckConfig(): Boolean =
     DeviceCatalog.DEVICE_MODELS.keys.any { ModelStore.models(it).isNotEmpty() } &&
         DeviceCatalog.DEVICE_PACKAGES.keys.any { VersionStore.packages(it).isNotEmpty() }
 
 /**
- * Atur status tombol: semua tombol mati saat ada proses berjalan; tombol yang butuh device
- * (Pasang APK, set-device-owner, Otomatis, Hapus data & Uninstall Kaspersky) juga mati selama belum terhubung.
+ * Atur status tombol: semua tombol nonaktif saat ada proses berjalan; tombol yang butuh device
+ * (Pasang APK, set-device-owner, Otomatis, Hapus data & Uninstall Kaspersky) juga nonaktif selama belum terhubung.
  */
 internal fun MainActivity.applyButtonState(isBusy: Boolean) {
     val connected = isLinked()
     applyConnectionFieldsState(connected)
     buttons.forEach { b ->
-        // "Pasang Aplikasi" dan "Otomatis (pasang + owner)" tidak bisa ditekan selama daftar APK masih kosong.
-        // Hapus Data & Uninstall Kaspersky hanya aktif bila com.kaspersky.kes terdeteksi di HP target.
+        // "Pasang Aplikasi" dan "Otomatis (pasang + owner)" tidak dapat ditekan selama daftar APK masih kosong.
+        // Hapus Data & Uninstall Kaspersky hanya aktif bila com.kaspersky.kes terdeteksi di perangkat target.
         val noKaspersky = (b.id == R.id.btnClearKaspersky || b.id == R.id.btnUninstallKaspersky) &&
             target.kasperskyInstalled != true
-        // Aktifkan MDM Mode hanya aktif bila com.hmdm.launcher terdeteksi di HP target.
+        // Aktifkan MDM Mode hanya aktif bila com.hmdm.launcher terdeteksi di perangkat target.
         val noHmdm = b.id == R.id.btnOwner && target.hmdmInstalled != true
-        // "Aktifkan MDM Mode" dan "Pasang Aplikasi + Aktifkan MDM Mode" mati bila HMDM sudah menjadi device owner
+        // "Aktifkan MDM Mode" dan "Pasang Aplikasi + Aktifkan MDM Mode" nonaktif bila HMDM sudah menjadi device owner
         // (status "HMDM aktif ✓").
         val ownerActive = (b.id == R.id.btnOwner || b.id == R.id.btnAll) &&
             connected && target.ownerState is OwnerState.Hmdm
@@ -92,9 +92,9 @@ internal fun MainActivity.applyButtonState(isBusy: Boolean) {
         // "Pasang Aplikasi + Aktifkan MDM Mode" hanya aktif bila com.hmdm.launcher ada di daftar APK yang akan
         // dipasang.
         val noHmdmApk = b.id == R.id.btnAll && !hasHmdmApk()
-        // "Aktifkan Mode Nirkabel" (adb tcpip) hanya untuk sesi yang berjalan lewat kabel USB.
+        // "Aktifkan Mode Nirkabel" (adb tcpip) hanya untuk sesi yang berjalan melalui kabel USB.
         val notUsb = b.id == R.id.btnTcpip && connected && !adb.isViaUsb
-        // Mode TCP/IP sudah aktif di HP target: tombol tidak perlu ditekan lagi.
+        // Mode TCP/IP sudah aktif di perangkat target: tombol tidak perlu ditekan kembali.
         val tcpipAlready = b.id == R.id.btnTcpip && connected && target.tcpipActive == true
         val enabled = !isBusy && !notUsb && !tcpipAlready && !needsApk && !noHmdmApk &&
             !noKaspersky && !noHmdm && !ownerActive &&
@@ -104,17 +104,17 @@ internal fun MainActivity.applyButtonState(isBusy: Boolean) {
         // Beberapa gaya tombol (mis. DangerFilled) tidak punya tampilan "disabled" sendiri.
         b.alpha = if (enabled) 1f else 0.4f
     }
-    // Area pilih file APK: hanya bisa ditekan saat sudah terhubung dan tidak sedang ada proses.
+    // Area pilih file APK: hanya dapat ditekan saat sudah terhubung dan tidak sedang ada proses.
     val interactive = !isBusy && connected
     if (dropZoneReady) dropZone.setAvailable(interactive)
-    // Tab metode koneksi: yang tidak sedang dipakai terkunci selama ada koneksi aktif
-    // (wireless terhubung -> tab USB mati; USB terhubung -> tab Wireless mati).
+    // Tab metode koneksi: yang tidak sedang digunakan terkunci selama ada koneksi aktif
+    // (wireless terhubung -> tab USB nonaktif; USB terhubung -> tab Wireless nonaktif).
     setModeTabsEnabled(wirelessEnabled = !(connected && adb.isViaUsb), usbEnabled = !(connected && !adb.isViaUsb))
-    // Tombol hapus di daftar aplikasi: hanya bisa ditekan saat terhubung dan tidak sedang ada proses.
+    // Tombol hapus di daftar aplikasi: hanya dapat ditekan saat terhubung dan tidak sedang ada proses.
     setApkRemoveButtonsEnabled(interactive)
-    // Ikon refresh Status MDM Mode & tombol Cek Status Semua Aplikasi: hanya bisa ditekan saat terhubung dan tidak
+    // Ikon refresh Status MDM Mode & tombol Periksa Status Semua Aplikasi: hanya dapat ditekan saat terhubung dan tidak
     // sibuk.
-    // "Cek Status" juga mati bila daftar model atau daftar aplikasi masih kosong (tidak ada yang bisa dicek).
+    // "Periksa Status" juga nonaktif bila daftar model atau daftar aplikasi masih kosong (tidak ada yang dapat diperiksa).
     if (btnRefreshInfoReady) btnRefreshInfo.setAvailable(interactive && hasCheckConfig())
     if (btnRefreshOwnerReady) btnRefreshOwner.setAvailable(interactive)
     // Ikon pengaturan (gerigi) & model perangkat (+) di kartu Informasi Status: terkunci selama ada proses berjalan,
@@ -146,7 +146,7 @@ internal fun MainActivity.setApkRemoveButtonsEnabled(enabled: Boolean) {
 internal fun MainActivity.refreshPerms() {
     if (!txtPermAdminReady) return
     val connected = isLinked()
-    // Hanya tampilkan hasil bila dicek untuk jenis perangkat yang sedang terceklis.
+    // Hanya tampilkan hasil bila diperiksa untuk jenis perangkat yang sedang terceklis.
     val p = if (connected && target.permType == deviceType) target.hmdmPerms else null
     val grey = colorOf(R.color.status_idle)
     val green = colorOf(R.color.status_ok)
@@ -182,28 +182,30 @@ internal fun MainActivity.refreshApps() {
         st[it] != null && expected[it] != null && !DeviceCatalog.versionMatches(expected.getValue(it), st[it])
     }
     val okCount = total - missing.size - wrong.size
-    // Belum terhubung selalu menang. Bila terhubung, tampil "Daftar aplikasi kosong" (tidak ada yang bisa dicek) bila:
-    // - daftar aplikasi SEMUA jenis perangkat kosong (walau model belum dibaca), atau
-    // - model HP target terbaca dan dikenali, tetapi daftar aplikasi jenis itu kosong.
+    // Belum terhubung selalu menang. Bila terhubung, tampil "Daftar aplikasi kosong" (tidak ada yang dapat diperiksa) bila:
+    // - daftar aplikasi SEMUA jenis perangkat kosong (meskipun model belum dibaca), atau
+    // - model perangkat target terbaca dan dikenali, tetapi daftar aplikasi jenis itu kosong.
     val allEmpty = DeviceCatalog.DEVICE_PACKAGES.keys.all { VersionStore.packages(it).isEmpty() }
     val knownType = if (connected) target.deviceModel?.second else null
     val typeListEmpty = knownType != null && VersionStore.packages(knownType).isEmpty()
     val (text, color) = when {
         !connected -> "Belum terhubung" to grey
-        allEmpty || typeListEmpty -> "Belum ada daftar aplikasi untuk dicek" to grey
+        allEmpty || typeListEmpty -> "Belum ada daftar aplikasi untuk diperiksa" to grey
         total == 0 -> "Belum diperiksa" to grey
         st == null -> "Belum diperiksa" to grey
         missing.isEmpty() && wrong.isEmpty() -> "Semua sesuai ✓ ($total dari $total aplikasi)" to green
-        // Kuning: semua terpasang tapi ada versi yang berbeda. Merah: ada aplikasi yang belum terpasang.
+        // Kuning: semua terpasang tapi ada versi yang berbeda. Merah: ada aplikasi yang belum terpasang,
+        // dengan atau tanpa versi yang berbeda sekaligus.
         missing.isEmpty() -> "Ada versi yang berbeda ($okCount dari $total sesuai)" to amber
-        else -> "Ada yang belum terpasang ($okCount dari $total sesuai)" to red
+        wrong.isEmpty() -> "Ada belum terpasang" to red
+        else -> "Belum terpasang ${missing.size}, versi berbeda ${wrong.size} ($okCount dari $total sesuai)" to red
     }
     txtApps.text = text
     appsDot.backgroundTintList = ColorStateList.valueOf(color)
     val dm = if (connected) target.deviceModel else null
     // Kartu model perangkat. Belum terhubung selalu menang. Bila terhubung:
     // - daftar model SEMUA jenis kosong: "Daftar model kosong"
-    // - ada daftar model tetapi model HP belum dibaca: "Belum diperiksa"
+    // - ada daftar model tetapi model perangkat belum dibaca: "Belum diperiksa"
     // - model terbaca dan ada di daftar: "model · jenis"; tidak ada di daftar: "model · tidak dikenal"
     val allModelsEmpty = DeviceCatalog.DEVICE_MODELS.keys.all { ModelStore.models(it).isEmpty() }
     txtModel.text = when {

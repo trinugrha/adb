@@ -4,21 +4,21 @@ import android.os.SystemClock
 
 /**
  * Hitung mundur sesi sebelum aplikasi terkunci otomatis. Hitungan dimulai saat login dan TIDAK direset oleh sentuhan
- * layar. Saat operasi (install dll) berjalan, hitungan ditahan (pause) di sisa waktu terakhir. Dipakai dari UI thread.
+ * layar. Saat operasi (install dan lain-lain) berjalan, hitungan ditahan (pause) di sisa waktu terakhir. Dipakai dari UI thread.
  */
 internal class SessionTimer(private val timeoutMs: Long) {
 
     private var startedAt = SystemClock.elapsedRealtime()
 
-    /** Waktu detak terakhir; dipakai untuk menahan hitungan saat operasi berjalan. */
+    /** Waktu detak terakhir; digunakan untuk menahan hitungan saat operasi berjalan. */
     private var tickAt = startedAt
 
     /** Sisa waktu sesi (ms); nol atau negatif berarti sudah waktunya mengunci. */
     fun remainingMs(): Long = timeoutMs - (SystemClock.elapsedRealtime() - startedAt)
 
     /**
-     * Satu detak (tiap detik dari pemantau). Bila [busy], titik awal digeser sebesar waktu yang berlalu sehingga sisa
-     * waktu tetap sama, lalu lanjut menghitung setelah operasi selesai.
+     * Satu detak (setiap detik dari pemantau). Bila [busy], titik awal digeser sebesar waktu yang berlalu sehingga sisa
+     * waktu tetap sama, kemudian lanjut menghitung setelah operasi selesai.
      */
     fun tick(busy: Boolean) {
         val now = SystemClock.elapsedRealtime()

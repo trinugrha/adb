@@ -9,7 +9,7 @@ import java.io.IOException
 
 /*
  * Dialog pengaturan (Model Perangkat, Aplikasi dan Versi) yang dipisah dari MainActivity.
- * Dipakai sebagai fungsi ekstensi MainActivity, jadi tetap memakai state dan fungsi Activity yang sama.
+ * Dipakai sebagai fungsi ekstensi MainActivity, sehingga tetap menggunakan state dan fungsi Activity yang sama.
  */
 
 /** Batas ukuran file impor (byte). */
@@ -18,8 +18,8 @@ private const val MAX_IMPORT_BYTES = 1_000_000
 private fun MainActivity.toastLong(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
 
 /**
- * Minta pengguna memilih lokasi file, lalu tulis hasil [buildJson] ke sana. [what] nama data untuk pesan (mis. "model
- * perangkat"). Alasan singkat berbahasa Indonesia untuk teknisi; teks exception mentah hanya di log DETAIL.
+ * Minta pengguna memilih lokasi file, kemudian tulis hasil [buildJson] ke sana. [what] nama data untuk pesan (mis. "model
+ * Perangkat"). Alasan singkat berbahasa Indonesia untuk teknisi; teks exception mentah hanya di log DETAIL.
  */
 private fun MainActivity.pickExport(what: String, fileName: String, buildJson: () -> String) {
     onExportPicked = { uri ->
@@ -27,7 +27,7 @@ private fun MainActivity.pickExport(what: String, fileName: String, buildJson: (
             writeText(uri, buildJson())
             toastLong("Export $what berhasil. File disimpan di lokasi yang dipilih")
         } catch (e: Exception) {
-            val msg = "Export $what gagal: file tidak bisa disimpan di lokasi itu. Pilih lokasi lain, lalu coba lagi"
+            val msg = "Export $what gagal: file tidak dapat disimpan di lokasi itu. Pilih lokasi lain, kemudian coba kembali"
             toastLong(msg)
             log(LogLevel.ERR, msg)
             log(LogLevel.DETAIL, Fmt.cause(e))
@@ -37,23 +37,23 @@ private fun MainActivity.pickExport(what: String, fileName: String, buildJson: (
 }
 
 /**
- * Minta pengguna memilih file JSON, lalu serahkan isinya ke [onParsed] yang memasukkannya ke draf dan
+ * Minta pengguna memilih file JSON, kemudian serahkan isinya ke [onParsed] yang memasukkannya ke draf dan
  * mengembalikan nama jenis yang diimpor. Hasil baru berlaku setelah Simpan.
  */
 private fun MainActivity.pickImport(what: String, onParsed: (String) -> Set<String>) {
     onImportPicked = { uri ->
         try {
             val bytes = contentResolver.openInputStream(uri)?.use { readLimited(it, MAX_IMPORT_BYTES + 1) }
-                ?: throw IOException("tidak bisa membuka file itu")
+                ?: throw IOException("tidak dapat membuka file itu")
             if (bytes.size > MAX_IMPORT_BYTES) throw IllegalArgumentException("file terlalu besar, kemungkinan bukan file hasil Export")
             val imported = onParsed(String(bytes, Charsets.UTF_8))
-            toastLong("Import $what berhasil (${imported.joinToString()}). Ketuk \"Simpan\" untuk memakai perubahan")
+            toastLong("Import $what berhasil (${imported.joinToString()}). Ketuk \"Simpan\" untuk menggunakan perubahan")
         } catch (e: Exception) {
-            // Pesan dari kode ini sendiri (IllegalArgumentException / "tidak bisa ...") sudah berbahasa Indonesia
-            // dan dipakai sebagai alasan; exception sistem diganti alasan umum.
+            // Pesan dari kode ini sendiri (IllegalArgumentException / "tidak dapat ...") sudah berbahasa Indonesia
+            // dan digunakan sebagai alasan; exception sistem diganti alasan umum.
             val reason = e.message?.takeIf {
-                e is IllegalArgumentException || (e is IOException && it.startsWith("tidak bisa"))
-            } ?: "isi file tidak bisa dibaca"
+                e is IllegalArgumentException || (e is IOException && it.startsWith("tidak dapat"))
+            } ?: "isi file tidak dapat dibaca"
             val msg = "Import $what gagal: $reason. Pilih file yang didapat dari Export $what"
             toastLong(msg)
             log(LogLevel.ERR, msg)
@@ -77,12 +77,12 @@ private fun readLimited(input: java.io.InputStream, max: Int): ByteArray {
 
 private fun MainActivity.writeText(uri: Uri, text: String) {
     contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
-        ?: throw IOException("tidak bisa menulis file")
+        ?: throw IOException("tidak dapat menulis file")
 }
 
 /**
  * Dialog Pengaturan Model Perangkat: tambah/hapus model (ro.product.model) untuk POS / PDA / TABLET.
- * Model ini dipakai kartu Informasi Status untuk memilih jenis perangkat otomatis. Disimpan saat menekan Simpan.
+ * Model ini digunakan kartu Informasi Status untuk memilih jenis perangkat otomatis. Disimpan saat menekan Simpan.
  */
 internal fun MainActivity.showModelSettings() {
     if (isFinishing || busy) return
@@ -91,7 +91,7 @@ internal fun MainActivity.showModelSettings() {
 
 /**
  * Isi dialog Model Perangkat. Draf ditahan di sini (juga saat pindah jenis) dan baru ditulis ke [ModelStore] saat
- * Simpan. Fungsi anggota berbentuk ekstensi MainActivity supaya tetap memakai Activity yang sama (konteks, log, state)
+ * Simpan. Fungsi anggota berbentuk ekstensi MainActivity supaya tetap menggunakan Activity yang sama (konteks, log, state)
  * tanpa parameter tambahan.
  */
 private class ModelSettingsDialog {
@@ -138,7 +138,7 @@ private class ModelSettingsDialog {
 
             showPopup(
                 "Pengaturan Model Perangkat",
-                "Daftarkan model HP target di sini. Model yang terdaftar akan dikenali otomatis sebagai POS, PDA, atau TABLET.",
+                "Daftarkan model perangkat target di sini. Model yang terdaftar akan dikenali otomatis sebagai POS, PDA, atau TABLET.",
                 icon = R.drawable.ic_settings, content = scroll, ownScroll = true, hasInput = true,
                 positive = "Simpan", negative = getString(R.string.action_cancel)
             ) { save() }
@@ -184,7 +184,7 @@ private class ModelSettingsDialog {
                     false
                 }
                 d != null -> {
-                    toastLong("Model $m sudah ada di daftar $d. Hapus dulu dari daftar $d jika ingin memindahkannya")
+                    toastLong("Model $m sudah ada di daftar $d. Hapus terlebih dahulu dari daftar $d jika ingin memindahkannya")
                     false
                 }
                 else -> {
@@ -197,24 +197,24 @@ private class ModelSettingsDialog {
         }
     }
 
-    /** Tulis draf ke penyimpanan dan buang hasil cek lama. Selalu true (popup ditutup). */
+    /** Tulis draf ke penyimpanan dan buang hasil periksa lama. Selalu true (popup ditutup). */
     private fun MainActivity.save(): Boolean {
         for (t in types) ModelStore.save(t, draft.getValue(t))
         target.deviceModel = null
-        // Daftar model berubah: hasil cek lama tidak berlaku, Status Instalasi dan Status Izin kembali "Belum
+        // Daftar model berubah: hasil periksa lama tidak berlaku, Status Instalasi dan Status Izin kembali "Belum
         // diperiksa".
         clearAppChecks()
         refreshApps()
         refreshPerms()
         applyButtonState(busy)
-        toastLong("Pengaturan Model Perangkat disimpan. Ketuk \"Cek Status\" untuk mengecek ulang")
+        toastLong("Pengaturan Model Perangkat disimpan. Ketuk \"Periksa Status\" untuk memeriksa ulang")
         return true
     }
 }
 
 /**
  * Dialog Setting: ubah daftar aplikasi (tambah/hapus) dan versi yang diharapkan per jenis perangkat
- * (POS / TABLET / PDA). Kolom versi dikosongkan = aplikasi hanya dicek terpasang, versinya tidak dibandingkan.
+ * (POS / TABLET / PDA). Kolom versi dikosongkan = aplikasi hanya diperiksa terpasang, versinya tidak dibandingkan.
  * Perubahan ditahan sebagai draf (juga saat pindah jenis) dan baru disimpan saat menekan Simpan.
  */
 internal fun MainActivity.showVersionSettings() {
@@ -272,12 +272,12 @@ private class VersionSettingsDialog {
 
             scroll.addView(ui.body(segment.view, btnAdd, btnExport, btnImport, list))
             // Isi kolom SEBELUM dialog tampil. Android memeriksa ada-tidaknya kolom ketik saat dialog dibuka;
-            // bila kosong, keyboard diblokir (FLAG_ALT_FOCUSABLE_IM) dan versi tidak bisa diketik.
+            // bila kosong, keyboard diblokir (FLAG_ALT_FOCUSABLE_IM) dan versi tidak dapat diketik.
             buildFields()
 
             showPopup(
                 "Pengaturan Aplikasi dan Versi",
-                "Daftar aplikasi dan versi yang harus terpasang di tiap jenis HP target. Daftar ini dicek saat \"Cek Status\".",
+                "Daftar aplikasi dan versi yang harus terpasang di setiap jenis perangkat target. Daftar ini diperiksa saat \"Periksa Status\".",
                 icon = R.drawable.ic_settings, content = scroll, ownScroll = true, hasInput = true,
                 positive = "Simpan", negative = getString(R.string.action_cancel)
             ) { save() }
@@ -297,13 +297,13 @@ private class VersionSettingsDialog {
                 buildFields()
             }
             val verText = vers[pkg].orEmpty()
-            val badge = if (verText.isEmpty()) "tanpa cek versi" else "v$verText"
+            val badge = if (verText.isEmpty()) "tanpa pemeriksaan versi" else "v$verText"
             list.addView(ui.itemCard(pkg, badge, verText.isEmpty(), edit, del), ui.lpTop(R.dimen.card_gap))
         }
     }
 
     private fun MainActivity.showEditVersionDialog(pkg: String) {
-        val inVer = ui.field("kosong = tanpa cek versi", draftVers.getValue(current)[pkg].orEmpty())
+        val inVer = ui.field("kosong = tanpa pemeriksaan versi", draftVers.getValue(current)[pkg].orEmpty())
         val form = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             addView(ui.label(pkg, bold = true, size = R.dimen.text_body, color = ui.cText))
@@ -344,7 +344,7 @@ private class VersionSettingsDialog {
                     false
                 }
                 ver.isEmpty() -> {
-                    toastLong("Versi belum diisi. Isi versi aplikasi yang harus terpasang di HP target")
+                    toastLong("Versi belum diisi. Isi versi aplikasi yang harus terpasang di perangkat target")
                     false
                 }
                 pkg in draftPkgs.getValue(current) -> {
@@ -362,17 +362,17 @@ private class VersionSettingsDialog {
         }
     }
 
-    /** Tulis draf ke penyimpanan dan buang hasil cek lama. Selalu true (popup ditutup). */
+    /** Tulis draf ke penyimpanan dan buang hasil periksa lama. Selalu true (popup ditutup). */
     private fun MainActivity.save(): Boolean {
         for (t in types) VersionStore.save(t, draftPkgs.getValue(t), draftVers.getValue(t))
-        // Hasil cek lama dibuat tidak berlaku karena daftar/versi berubah; status, model perangkat, dan izin kembali
+        // Hasil periksa lama dibuat tidak berlaku karena daftar/versi berubah; status, model perangkat, dan izin kembali
         // "Belum diperiksa".
         clearAppChecks()
         target.deviceModel = null
         refreshApps()
         refreshPerms()
         applyButtonState(busy)
-        toastLong("Pengaturan Aplikasi dan Versi disimpan. Ketuk \"Cek Status\" untuk mengecek ulang")
+        toastLong("Pengaturan Aplikasi dan Versi disimpan. Ketuk \"Periksa Status\" untuk memeriksa ulang")
         return true
     }
 }

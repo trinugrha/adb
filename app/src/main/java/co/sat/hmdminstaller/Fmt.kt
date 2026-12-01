@@ -7,8 +7,8 @@ import java.util.Locale
 /**
  * Format ukuran, durasi, dan jam untuk log dan progress.
  *
- * Selalu memakai Locale.US supaya titik desimal sama di semua tempat, juga di HP berbahasa
- * Indonesia (tanpa ini ukuran tampil "12,3 MB" sementara durasi "4.2 dtk").
+ * Selalu menggunakan Locale.US supaya titik desimal sama di semua tempat, juga di perangkat berbahasa
+ * Indonesia (tanpa ini ukuran tampil "12,3 MB" sementara durasi "4.2 detik").
  */
 object Fmt {
     /** 12.3 MB / 840 KB / 512 B */
@@ -21,9 +21,9 @@ object Fmt {
     /** Selalu dalam MB, satu desimal: 12.3 MB */
     fun mb(bytes: Long): String = String.format(Locale.US, "%.1f MB", bytes / 1_048_576.0)
 
-    /** 850 ms / 4.2 dtk */
+    /** 850 ms / 4.2 detik */
     fun duration(ms: Long): String =
-        if (ms < 1000) "$ms ms" else String.format(Locale.US, "%.1f dtk", ms / 1000.0)
+        if (ms < 1000) "$ms ms" else String.format(Locale.US, "%.1f detik", ms / 1000.0)
 
     /** 05:09 atau 1:02:03 (jam hanya bila sudah sejam). Untuk timer sesi dan lama koneksi. */
     fun hms(totalSec: Long): String {
@@ -32,9 +32,9 @@ object Fmt {
         else String.format(Locale.US, "%02d:%02d", s / 60, s % 60)
     }
 
-    /** 3.2 MB/dtk, dari [bytes] yang terkirim dalam [ms] milidetik. */
+    /** 3.2 MB/detik, dari [bytes] yang terkirim dalam [ms] milidetik. */
     fun speed(bytes: Long, ms: Long): String =
-        String.format(Locale.US, "%.1f MB/dtk", bytes / 1_048_576.0 / (ms.coerceAtLeast(1) / 1000.0))
+        String.format(Locale.US, "%.1f MB/detik", bytes / 1_048_576.0 / (ms.coerceAtLeast(1) / 1000.0))
 
     /** Panjang maksimum satu baris DETAIL di log; selebihnya dipotong dan diakhiri "…". */
     const val DETAIL_MAX = 240

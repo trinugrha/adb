@@ -22,7 +22,7 @@ import com.google.android.material.textfield.TextInputEditText
  * Dipakai sebagai fungsi ekstensi MainActivity.
  */
 
-/** Ikon refresh di kartu status: status MDM Mode (cepat) dan Informasi Status (lengkap). Tidak ada refresh lewat ketuk kartu. */
+/** Ikon refresh di kartu status: status MDM Mode (cepat) dan Informasi Status (lengkap). Tidak ada refresh melalui ketuk kartu. */
 internal fun MainActivity.setupStatusRefresh() {
     btnRefreshOwner.setOnClickListener {
         if (!canStartManualRefresh()) return@setOnClickListener
@@ -36,12 +36,12 @@ internal fun MainActivity.setupStatusRefresh() {
     btnRefreshInfo.setOnClickListener {
         if (!hasCheckConfig()) return@setOnClickListener
         if (!canStartManualRefresh()) return@setOnClickListener
-        // Hasil cek manual sudah dipakai kartu; jangan dibaca ulang diam-diam (bisa menimpa dengan hasil terpotong).
+        // Hasil periksa manual sudah digunakan kartu; jangan dibaca ulang diam-diam (dapat menimpa dengan hasil terpotong).
         runSkippingInfo(RunTitle.CHECK_STATUS) { checkDeviceInfo() }
     }
 }
 
-/** Refresh manual hanya jalan bila tidak sibuk dan ADB terhubung; bila belum terhubung, beri tahu lewat log. */
+/** Refresh manual hanya jalan bila tidak sibuk dan ADB terhubung; bila belum terhubung, beri tahu melalui log. */
 internal fun MainActivity.canStartManualRefresh(): Boolean {
     if (busy) return false
     if (!adb.isConnected) { log(LogLevel.WARN, AdbController.MSG_NOT_CONNECTED); return false }
@@ -49,17 +49,17 @@ internal fun MainActivity.canStartManualRefresh(): Boolean {
 }
 
 /**
- * Isi kartu Informasi Status: baca model HP target, pilih jenis perangkat otomatis bila model ada di daftar,
- * lalu cek instalasi aplikasi dan izin launcher. Mengembalikan false bila semua pembacaan gagal.
+ * Isi kartu Informasi Status: baca model perangkat target, pilih jenis perangkat otomatis bila model ada di daftar,
+ * kemudian periksa instalasi aplikasi dan izin launcher. Mengembalikan false bila semua pembacaan gagal.
  */
 internal fun MainActivity.checkDeviceInfo(): Boolean {
-    // Baca model HP target; bila ada di daftar POS / PDA / TABLET, jenis perangkat dipilih otomatis.
+    // Baca model perangkat target; bila ada di daftar POS / PDA / TABLET, jenis perangkat dipilih otomatis.
     val dm = adb.queryDeviceModel()
     if (dm != null) {
         target.deviceModel = dm
         val detected = dm.second
         if (detected != null) {
-            runOnUiThread { log(LogLevel.OK, "Model HP target: ${dm.first} (jenis $detected)") }
+            runOnUiThread { log(LogLevel.OK, "Model perangkat target: ${dm.first} (jenis $detected)") }
             if (detected != deviceType) {
                 deviceType = detected
                 uiPrefs.edit().putString(PREF_DEVICE_TYPE, deviceType).apply()
@@ -68,9 +68,9 @@ internal fun MainActivity.checkDeviceInfo(): Boolean {
             runOnUiThread { log(LogLevel.WARN, AdbMessages.unknownModel(dm.first)) }
         }
     } else {
-        runOnUiThread { log(LogLevel.WARN, "Model HP target tidak bisa dibaca") }
+        runOnUiThread { log(LogLevel.WARN, "Model perangkat target tidak dapat dibaca") }
     }
-    // Model tidak dikenal / tidak terbaca: jenis perangkat tidak bisa ditentukan, jadi perintah cek Status Instalasi
+    // Model tidak dikenal / tidak terbaca: jenis perangkat tidak dapat ditentukan, sehingga perintah periksa Status Instalasi
     // dan Status Izin tidak dijalankan sama sekali; kartu tetap "Belum diperiksa" (hasil lama dibuang).
     if (!target.modelRecognized()) {
         clearAppChecks()
@@ -90,7 +90,7 @@ internal fun MainActivity.checkDeviceInfo(): Boolean {
     return apps != null || perms != null
 }
 
-/** Buang hasil cek instalasi dan izin lama (kartu kembali "Belum diperiksa"). */
+/** Buang hasil periksa instalasi dan izin lama (kartu kembali "Belum diperiksa"). */
 internal fun MainActivity.clearAppChecks() {
     target.appsInstalled = null
     target.appsType = null
@@ -119,7 +119,7 @@ internal fun MainActivity.setupModeTabs() {
     val cardTcpip: View = findViewById(R.id.cardTcpip)
     tabMode.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
         override fun onTabSelected(tab: TabLayout.Tab) {
-            // Pindah tab (swipe atau ketuk): tutup keyboard dulu, sebelum kolom input di tab lama disembunyikan.
+            // Pindah tab (swipe atau ketuk): tutup keyboard terlebih dahulu, sebelum kolom input di tab lama disembunyikan.
             tabBar.hideKeyboard()
             val usb = tab.position == 1
             tabWireless.visibility = if (usb) View.GONE else View.VISIBLE
@@ -186,7 +186,7 @@ internal fun MainActivity.rejectInvalidInput(title: String, ipText: String, port
     return true
 }
 
-/** Tombol "Done" di keyboard pada [field] menutup keyboard lalu menekan [target]. */
+/** Tombol "Done" di keyboard pada [field] menutup keyboard kemudian menekan [target]. */
 internal fun MainActivity.clickOnImeDone(field: TextInputEditText, target: View) {
     field.setOnEditorActionListener { v, actionId, _ ->
         if (actionId == EditorInfo.IME_ACTION_DONE) {
@@ -198,7 +198,7 @@ internal fun MainActivity.clickOnImeDone(field: TextInputEditText, target: View)
     }
 }
 
-/** Cari HP target di port USB: tidak ada → popup bantuan; ada → daftar pilihan lalu sambung. */
+/** Cari perangkat target di port USB: tidak ada → popup bantuan; ada → daftar pilihan kemudian sambung. */
 internal fun MainActivity.connectUsb() {
     val targets = adb.listUsbTargets()
     if (targets.isEmpty()) {
@@ -207,7 +207,7 @@ internal fun MainActivity.connectUsb() {
         log(
             LogLevel.ERR,
             "${RunTitle.CONNECT_USB} gagal: ${AdbMessages.NO_USB_TARGET}. " +
-                "Colok HP target lewat kabel OTG, nyalakan USB debugging di Opsi Developer, dan pilih mode USB \"Transfer file\""
+                "Sambungkan perangkat target melalui kabel OTG, aktifkan USB debugging di Opsi Developer, dan pilih mode USB \"Transfer file\""
         )
         logEnd(RunTitle.CONNECT_USB, false, t0)
         showConnProblem(
@@ -238,12 +238,12 @@ internal fun MainActivity.connectUsb() {
         )
     }
     usbDlg = showPopup(
-        "Pilih Perangkat USB", "Ketuk HP target yang ingin disambungkan.",
+        "Pilih Perangkat USB", "Ketuk perangkat target yang ingin disambungkan.",
         icon = R.drawable.ic_usb, content = usbList, positive = null, negative = getString(R.string.action_cancel)
     )
 }
 
-/** Pilih APK, pasang, jadikan MDM Mode, Kaspersky, dan Mode Nirkabel. Selesai tiap proses, Informasi Status tidak ikut dicek. */
+/** Pilih APK, pasang, jadikan MDM Mode, Kaspersky, dan Mode Nirkabel. Selesai setiap proses, Informasi Status tidak ikut diperiksa. */
 internal fun MainActivity.setupActionButtons() {
     dropZone.setOnClickListener {
         if (busy || !isLinked()) return@setOnClickListener
@@ -256,7 +256,7 @@ internal fun MainActivity.setupActionButtons() {
     button(R.id.btnOwner).setOnClickListener {
         showConfirm(
             "Aktifkan MDM Mode?",
-            "HMDM akan dijadikan pengelola utama HP target (MDM Mode).\n\n${RunMessages.OWNER_WARNING}",
+            "HMDM akan dijadikan pengelola utama perangkat target (MDM Mode).\n\n${RunMessages.OWNER_WARNING}",
             "Aktifkan"
         ) {
             runSkippingInfo(RunTitle.SET_OWNER) { doSetOwner() }
@@ -265,8 +265,8 @@ internal fun MainActivity.setupActionButtons() {
     button(R.id.btnClearKaspersky).setOnClickListener {
         showConfirm(
             "Hapus Data Aplikasi Kaspersky?",
-            "Semua data dan pengaturan aplikasi Kaspersky di HP target akan dihapus.\n\n" +
-                "Langkah berikutnya: matikan Aplikasi Admin Kaspersky di pengaturan HP target (Langkah 2).",
+            "Semua data dan pengaturan aplikasi Kaspersky di perangkat target akan dihapus.\n\n" +
+                "Langkah berikutnya: nonaktifkan Aplikasi Admin Kaspersky di pengaturan perangkat target (Langkah 2).",
             "Hapus"
         ) {
             runSkippingInfo(RunTitle.CLEAR_KASPERSKY) { adb.clearKasperskyData() }
@@ -275,8 +275,8 @@ internal fun MainActivity.setupActionButtons() {
     button(R.id.btnUninstallKaspersky).setOnClickListener {
         showConfirm(
             "Uninstall Aplikasi Kaspersky?",
-            "Aplikasi Kaspersky akan di-uninstall dari HP target.\n\n" +
-                "Perhatian: matikan dulu Aplikasi Admin Kaspersky di pengaturan HP target (Langkah 2). Jika belum, HP target akan menolak uninstall.",
+            "Aplikasi Kaspersky akan di-uninstall dari perangkat target.\n\n" +
+                "Perhatian: nonaktifkan terlebih dahulu Aplikasi Admin Kaspersky di pengaturan perangkat target (Langkah 2). Jika belum, perangkat target akan menolak uninstall.",
             "Uninstall"
         ) {
             runSkippingInfo(RunTitle.UNINSTALL_KASPERSKY) { adb.uninstallKaspersky() }
@@ -290,7 +290,7 @@ internal fun MainActivity.setupActionButtons() {
         val list = apks.toList()
         showConfirm(
             "Pasang Aplikasi + Aktifkan MDM Mode?",
-            "Aplikasi dari file APK yang dipilih dipasang dulu, lalu HMDM diaktifkan sebagai pengelola utama HP target (MDM Mode)." +
+            "Aplikasi dari file APK yang dipilih dipasang terlebih dahulu, kemudian HMDM diaktifkan sebagai pengelola utama perangkat target (MDM Mode)." +
                 "\n\n${RunMessages.OWNER_WARNING}",
             "Lanjutkan"
         ) {
